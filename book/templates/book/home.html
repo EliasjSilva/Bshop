@@ -1,0 +1,230 @@
+{% extends 'book/base.html' %}
+
+{% block title %}Shopping - Visão Geral{% endblock %}
+
+{% block content %}
+    <header class="busca">
+        <button type="button" class="btn-menu-mobile" id="btn-menu" aria-label="Abrir menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+
+        {% include 'book/includes/notificacoes.html' %}
+
+        <form class="form-pesquisa" id="form-busca-home"> <!-- (no acervo.html: id="form-busca-acervo") -->
+            <input type="text" id="input-busca-home" placeholder="Pesquisar..."> <!-- (no acervo.html: id="input-busca-acervo") -->
+        </form>
+
+        <div class="adicionar">
+            <button type="button" class="btn-novo" id="btn-abrir-modal">
+                <span>+</span> <span class="texto-btn-novo">Adicionar Conteúdo</span>
+            </button>
+        </div>
+    </header>
+
+
+    <main class="area-dados">
+        <hgroup class="cabecalho-boas-vindas">
+            <h6 id="data-atual">Carregando data...</h6>
+            <h2><span id="saudacao">Olá</span>, <span id="nome-usuario">{{ request.user.username|default:"Usuário" }}</span>!</h2>
+            <p>Aqui está o resumo do seu acervo de hoje.</p>
+        </hgroup>
+
+        <section class="cards-resumo">
+            <article class="card">
+                <div class="card-topo">
+                    <span>Estoque Completo</span>
+                    <div class="card-icone">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </div>
+                </div>
+                <h3>{{ total_produtos }}</h3>
+                <span class="card-detalhe positivo">Itens cadastrados no acervo</span>
+            </article>
+
+            <article class="card">
+                <div class="card-topo">
+                    <span>Vendas Hoje</span>
+                    <div class="card-icone">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </div>
+                </div>
+                <h3>R$ {{ vendas_hoje_valor|floatformat:2 }}</h3>
+                <span class="card-detalhe positivo">{{ vendas_hoje_itens }} itens hoje • Ontem: R$ {{ vendas_ontem_valor|floatformat:2 }} ({{ vendas_ontem_itens }} un.)</span>
+            </article>
+
+
+            <article class="card">
+                <div class="card-topo">
+                    <span>Alertas de Estoque</span>
+                    <div class="card-icone alerta">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </div>
+                </div>
+
+                <div class="card-alertas-grid">
+                    <div class="pedido-periodo-item">
+                        <span class="periodo-tag">Estoque Baixo</span>
+                        <strong class="valor-alerta-baixo">{{ estoque_baixo }}</strong>
+                    </div>
+
+                    <div class="pedido-periodo-item">
+                        <span class="periodo-tag">Esgotados (0)</span>
+                        <strong class="valor-alerta-zerado">{{ estoque_zerado }}</strong>
+                    </div>
+                </div>
+
+                <span class="card-detalhe negativo">Precisam de reposição</span>
+            </article>
+
+
+            <article class="card">
+                <div class="card-topo">
+                    <span>Pedidos Realizados</span>
+                    <div class="card-icone">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    </div>
+                </div>
+
+                <div class="card-pedidos-grid">
+                    <div class="pedido-periodo-item">
+                        <span class="periodo-tag">7 dias</span>
+                        <strong>{{ pedidos_7d }}</strong>
+                    </div>
+                    <div class="pedido-periodo-item">
+                        <span class="periodo-tag">30 dias</span>
+                        <strong>{{ pedidos_30d }}</strong>
+                    </div>
+                    <div class="pedido-periodo-item">
+                        <span class="periodo-tag">60 dias</span>
+                        <strong>{{ pedidos_60d }}</strong>
+                    </div>
+                </div>
+
+                <span class="card-detalhe positivo">Histórico de vendas concluídas</span>
+            </article>
+        </section>
+
+        <section class="secao-tabela">
+            <div class="cabecalho-secao">
+                <hgroup>
+                    <h2>Artigos recentes</h2>
+                    <p>Aqui está o resumo do seu acervo de hoje.</p>
+                </hgroup>
+                <a href="{% url 'acervo' %}" class="link-ver-tudo">Ver acervo completo &rsaquo;</a>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela-acervo" id="tabela-home">
+                    <thead>
+                        <tr>
+                            <th>Artigo / Título</th>
+                            <th>Categoria</th>
+                            <th>Autor / Fabricante</th>
+                            <th>Estoque</th>
+                            <th>Preço</th>
+                            <th>Observações</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produto in produtos_recentes %}
+                        <tr>
+                            <td><strong>{{ produto.titulo }}</strong></td>
+                            <td>{{ produto.categoria }}</td>
+                            <td>{{ produto.autor }}</td>
+                            <td>{{ produto.estoque }} un.</td>
+                            <td>R$ {{ produto.preco }}</td>
+                            <td>{{ produto.observacoes|default:"—" }}</td>
+                            <td><span class="status {{ produto.status_estoque.1 }}">{{ produto.status_estoque.0 }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #666; padding: 20px;">
+                                Nenhum artigo cadastrado ainda. Clique em <strong>+ Adicionar Conteúdo</strong> para começar.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+{% endblock %}
+{% block modals %}
+    <div class="modal-fundo" id="modal-adicionar">
+        <div class="modal-caixa">
+            <div class="modal-topo">
+                <h3>Adicionar Novo Artigo</h3>
+                <button type="button" class="btn-fechar-modal" id="btn-fechar-modal" aria-label="Fechar">&times;</button>
+            </div>
+
+            <form id="form-adicionar-item" class="form-modal" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="campo-grupo">
+                    <label for="item-titulo">Título / Nome do Artigo</label>
+                    <input type="text" id="item-titulo" name="titulo" placeholder="Ex: Imitação de Cristo" required>
+                </div>
+
+                <div class="campo-duplo">
+                    <div class="campo-grupo">
+                        <label for="item-categoria">Categoria</label>
+                        <select id="item-categoria" name="categoria" required>
+                            <option value="Livro">Livro</option>
+                            <option value="Artigo Religioso">Artigo Religioso</option>
+                            <option value="Afins">Afins</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="item-autor">Autor / Fabricante</label>
+                        <input type="text" id="item-autor" name="autor" placeholder="Ex: Tomás de Kempis" required>
+                    </div>
+                </div>
+                <div class="campo-grupo">
+                    <label for="item-origem">Origem da Entrada</label>
+                    <select id="item-origem" name="origem" required>
+                        <option value="Compra">Compra (gera gasto)</option>
+                        <option value="Doação">Doação (custo zero)</option>
+                    </select>
+                </div>
+
+
+                <div class="campo-duplo">
+                    <div class="campo-grupo">
+                        <label for="item-estoque">Quantidade em Estoque</label>
+                        <input type="number" id="item-estoque" name="estoque" min="0" value="10" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="item-preco">Preço (R$)</label>
+                        <input type="number" id="item-preco" name="preco" step="0.01" min="0" placeholder="49.90" required>
+                    </div>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="item-imagem-arquivo">Foto do Dispositivo (opcional)</label>
+                    <input type="file" id="item-imagem-arquivo" name="imagem" accept="image/*">
+                    <div class="preview-upload" id="box-preview-imagem" style="display: none;">
+                        <img id="preview-imagem" src="" alt="Pré-visualização">
+                        <button type="button" id="btn-remover-foto">Remover foto</button>
+                    </div>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="item-desc">Descrição breve</label>
+                    <input type="text" id="item-desc" name="descricao" placeholder="Ex: Edição de bolso com capa flexível" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="item-obs">Observações</label>
+                    <input type="text" id="item-obs" name="observacoes" placeholder="Ex: Prateleira B2, edição especial...">
+                </div>
+
+                <div class="modal-acoes">
+                    <button type="button" class="btn-cancelar" id="btn-cancelar-modal">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Salvar no Acervo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

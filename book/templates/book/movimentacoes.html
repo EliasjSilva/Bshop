@@ -1,0 +1,188 @@
+{% extends 'book/base.html' %}
+
+{% block title %}Shopping - Movimentações{% endblock %}
+{% block body_class %}pagina-movimentacoes{% endblock %}
+
+{% block content %}
+    <header class="busca">
+        <button type="button" class="btn-menu-mobile" id="btn-menu" aria-label="Abrir menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+
+        {% include 'book/includes/notificacoes.html' %}
+
+        <form class="form-pesquisa" id="form-busca-mov">
+            <input type="text" id="input-busca-mov" placeholder="Pesquisar por título, nome do artigo, afim ou responsável...">
+        </form>
+    </header>
+
+
+    <main class="area-dados">
+        <hgroup class="cabecalho-boas-vindas">
+            <h2>Movimentações</h2>
+            <p>Histórico de adições e edições. Clique em um item para ver o histórico completo e acrescentar ao estoque.</p>
+        </hgroup>
+
+        <section class="secao-tabela">
+            <div class="cabecalho-secao">
+                <hgroup>
+                    <h2>Histórico de Adições e Edições</h2>
+                    <p>Filtre por período de datas, categorias (múltipla escolha) ou tipo de ação.</p>
+                </hgroup>
+
+                <div class="filtros-mov-barra">
+                    <div class="filtros-categoria" id="filtros-cat-mov">
+                        <button type="button" class="btn-filtro ativo" data-cat-mov="Tudo">Tudo</button>
+                        <button type="button" class="btn-filtro" data-cat-mov="Livros">Livros</button>
+                        <button type="button" class="btn-filtro" data-cat-mov="Artigos">Artigos</button>
+                        <button type="button" class="btn-filtro" data-cat-mov="Afins">Afins</button>
+                    </div>
+
+                    <div class="filtros-tipo" id="filtros-acao-mov">
+                        <button type="button" class="btn-filtro-tipo ativo" data-acao-mov="Venda">Vendas</button>
+                        <button type="button" class="btn-filtro-tipo ativo" data-acao-mov="Adição">Adições</button>
+                        <button type="button" class="btn-filtro-tipo ativo" data-acao-mov="Edição">Edições</button>
+                        <button type="button" class="btn-filtro-tipo ativo" data-acao-mov="Exclusão">Exclusões</button>
+                    </div>
+
+                    <div class="filtro-periodo-mov">
+                        <label for="mov-data-inicio">De:</label>
+                        <input type="date" id="mov-data-inicio" aria-label="Data inicial">
+                        <label for="mov-data-fim">Até:</label>
+                        <input type="date" id="mov-data-fim" aria-label="Data final">
+                        <button type="button" id="btn-limpar-periodo-mov" title="Limpar datas" style="display: none;">&times;</button>
+                    </div>
+                </div>
+            </div>
+            <div class="tabela-container">
+                <table class="tabela-acervo" id="tabela-movimentacoes">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Categoria</th>
+                            <th>Data / Hora</th>
+                            <th>Responsável</th>
+                            <th>Ação</th>
+                            <th>Qtd.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mov in movimentacoes %}
+                        <tr class="linha-movimentacao"
+                            data-item-id="{{ mov.produto.id }}"
+                            data-titulo="{{ mov.produto.titulo }}"
+                            data-categoria="{% if mov.produto.categoria == 'Livro' %}Livros{% elif mov.produto.categoria == 'Artigo Religioso' %}Artigos{% else %}Afins{% endif %}"
+                            data-acao="{{ mov.acao }}"
+                            data-iso="{{ mov.data_hora|date:'Y-m-d' }}"
+                            data-estoque-atual="{{ mov.produto.estoque }}"
+                            data-historico="{% for h in mov.produto.movimentacoes.all %}{{ h.data_hora|date:'d/m/Y H:i' }}|{{ h.responsavel.username|default:'Meu nome' }}|{{ h.acao }}|{{ h.quantidade_texto }}{% if not forloop.last %};{% endif %}{% endfor %}">
+                            <td>
+                                <div class="mov-item-info">
+                                    <img src="{% if mov.produto.imagem %}{{ mov.produto.imagem.url }}{% endif %}" alt="{{ mov.produto.titulo }}" data-img-cat="{{ mov.produto.categoria }}">
+                                    <div>
+                                        <strong>{{ mov.produto.titulo }}</strong>
+                                        <span>{{ mov.produto.autor }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{% if mov.produto.categoria == 'Livro' %}Livros{% elif mov.produto.categoria == 'Artigo Religioso' %}Artigos{% else %}Afins{% endif %}</td>
+                            <td>{{ mov.data_hora|date:"d/m/Y \à\s H:i" }}</td>
+                            <td>{{ mov.responsavel.username|default:"Meu nome" }}</td>
+                            <td>
+                                {% if mov.acao == 'Venda' %}
+                                    <span class="status disponivel">Venda</span>
+                                {% elif mov.acao == 'Adição' %}
+                                    <span class="status baixo">Adição</span>
+                                {% elif mov.acao == 'Exclusão' %}
+                                    <span class="status esgotado">Exclusão</span>
+                                {% else %}
+                                    <span class="status edicao-preto">Edição</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ mov.quantidade_texto }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+{% endblock %}
+{% block modals %}
+    <div class="modal-fundo" id="modal-movimentar-item">
+        <div class="modal-caixa modal-hist-mov-card">
+            <div class="modal-topo">
+                <div>
+                    <h3>Movimentar Item no Acervo</h3>
+                    <span class="subtitulo-modal">Histórico de adições/edições e reposição de estoque</span>
+                </div>
+                <button type="button" class="btn-fechar-modal" id="btn-fechar-mov-modal" aria-label="Fechar">&times;</button>
+            </div>
+
+            <div class="modal-mov-corpo">
+                <div class="mov-modal-produto-topo">
+                    <div class="mov-modal-produto">
+                        <img id="mov-modal-img" src="" alt="Imagem do item">
+                        <div class="mov-modal-produto-texto">
+                            <span class="status disponivel" id="mov-modal-cat">Livros</span>
+                            <h4 id="mov-modal-titulo">Título do Item</h4>
+                        </div>
+                    </div>
+
+                    <div class="mov-detalhe-box mov-estoque-pill">
+                        <span>Estoque Atual (Acervo)</span>
+                        <strong id="mov-modal-estoque">0 un.</strong>
+                    </div>
+                </div>
+
+                <div class="det-historico-box">
+                    <div class="det-historico-topo">
+                        <strong>Histórico de Adições e Edições</strong>
+                        <input type="text" id="input-filtro-hist-mov" placeholder="Filtrar por data, usuário ou ação...">
+                    </div>
+
+                    <div class="tabela-container">
+                        <table class="tabela-mini-historico">
+                            <thead>
+                                <tr>
+                                    <th>Data / Hora</th>
+                                    <th>Responsável</th>
+                                    <th>Ação</th>
+                                    <th>Qtd.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lista-historico-item-mov"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="paginacao-mini-historico" id="paginacao-hist-item-mov"></div>
+                </div>
+
+                <div class="mov-adicionar-box">
+                {% csrf_token %}
+                    <label for="mov-qtd-acrescentar">Quantidade para acrescentar ao Acervo:</label>
+
+                    <div class="campo-grupo" style="max-width: 260px;">
+                        <label for="mov-origem">Origem da Reposição:</label>
+                        <select id="mov-origem">
+                            <option value="Compra">Compra (gera gasto)</option>
+                            <option value="Doação">Doação (custo zero)</option>
+                        </select>
+                    </div>
+
+                    <div class="mov-controle-grande">
+                        <button type="button" class="btn-mov-menos" id="btn-mov-menos" aria-label="Diminuir">&minus;</button>
+                        <input type="number" id="mov-qtd-acrescentar" value="1" min="1">
+                        <button type="button" class="btn-mov-mais-grande" id="btn-mov-mais" aria-label="Aumentar">+</button>
+                    </div>
+
+                    <button type="button" class="btn-salvar btn-confirmar-mov" id="btn-confirmar-mov">
+                        Confirmar Adição ao Acervo
+                    </button>
+
+                    <div class="mov-feedback-sucesso" id="mov-feedback-sucesso" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

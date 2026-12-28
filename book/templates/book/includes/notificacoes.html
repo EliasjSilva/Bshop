@@ -1,0 +1,48 @@
+<div class="notificacao-wrapper">
+    <button type="button" class="btn-notificacao" id="btn-notificacao" aria-label="Notificações">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        {% if notif_tem_alerta %}
+            <span class="badge" id="badge-notificacao"></span>
+        {% endif %}
+    </button>
+
+    <div class="dropdown-notificacoes" id="dropdown-notificacoes">
+        <div class="dropdown-topo">
+            <h4>Notificações</h4>
+            <button type="button" id="btn-limpar-notif">Marcar como lidas</button>
+        </div>
+        <ul class="lista-notificacoes" id="lista-notificacoes">
+            {% for prod in notif_esgotados %}
+            <li class="nao-lida">
+                <strong>Item esgotado</strong>
+                <p>{{ prod.titulo }} zerou no estoque.</p>
+                <span>Reposição urgente</span>
+            </li>
+            {% endfor %}
+
+            {% for prod in notif_baixo %}
+            <li class="nao-lida">
+                <strong>Estoque baixo</strong>
+                <p>{{ prod.titulo }} restam apenas {{ prod.estoque }} un.</p>
+                <span>Atenção ao estoque</span>
+            </li>
+            {% endfor %}
+
+            {% if notif_ultima_venda %}
+            <li>
+                <strong>Última venda concluída</strong>
+                <p>Venda #{{ notif_ultima_venda.id }} (R$ {{ notif_ultima_venda.valor_total }}) via {{ notif_ultima_venda.forma_pagamento }}.</p>
+                <span>{{ notif_ultima_venda.data_hora|date:"d/m/Y \à\s H:i" }}</span>
+            </li>
+            {% endif %}
+
+            {% if not notif_esgotados and not notif_baixo and not notif_ultima_venda %}
+            <li>
+                <strong>Tudo em ordem!</strong>
+                <p>Nenhum alerta de estoque no momento.</p>
+                <span>Agora</span>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

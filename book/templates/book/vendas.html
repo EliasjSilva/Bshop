@@ -1,0 +1,223 @@
+{% extends 'book/base.html' %}
+
+{% block title %}Shopping - Vendas{% endblock %}
+{% block body_class %}pagina-pdv{% endblock %}
+
+{% block content %}
+    <header class="busca">
+        <button type="button" class="btn-menu-mobile" id="btn-menu" aria-label="Abrir menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+
+        {% include 'book/includes/notificacoes.html' %}
+
+        <form class="form-pesquisa" id="form-busca-pdv">
+            <input type="text" id="input-busca-pdv" placeholder="Pesquisar produto para vender ou valor aproximado...">
+        </form>
+
+        <div class="adicionar">
+            <button type="button" class="btn-novo btn-secundario-header" id="btn-abrir-historico-vendas">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span class="texto-btn-novo">Histórico de Vendas</span>
+            </button>
+
+            <button type="button" class="btn-carrinho-mobile" id="btn-abrir-carrinho-mobile" aria-label="Abrir carrinho">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span class="badge-carrinho" id="badge-carrinho-qtd">0</span>
+            </button>
+        </div>
+    </header>
+
+
+    <main class="area-dados">
+        <div class="topo-acervo">
+            <div>
+                <h2>Ponto de Vendas</h2>
+                <p>Clique nos artigos abaixo para adicionar à comanda.</p>
+            </div>
+
+            <div class="filtros-categoria" id="filtros-cat-pdv">
+                <button type="button" class="btn-filtro ativo" data-filtro-pdv="Todos">Todos</button>
+                <button type="button" class="btn-filtro" data-filtro-pdv="Livro">Livros</button>
+                <button type="button" class="btn-filtro" data-filtro-pdv="Artigo Religioso">Artigos Religiosos</button>
+                <button type="button" class="btn-filtro" data-filtro-pdv="Afins">Afins</button>
+            </div>
+        </div>
+
+        <section class="grid-acervo" id="grid-pdv">
+            {% for produto in produtos %}
+            <article class="card-produto card-pdv"
+                data-id="{{ produto.id }}"
+                data-categoria="{{ produto.categoria }}"
+                data-preco="{{ produto.preco|stringformat:'.2f' }}"
+                data-estoque="{{ produto.estoque }}">
+                <div class="card-produto-img">
+                    <span class="tag-categoria">{{ produto.categoria }}</span>
+                    <img src="{% if produto.imagem %}{{ produto.imagem.url }}{% endif %}" alt="{{ produto.titulo }}">
+                </div>
+                <div class="card-produto-corpo">
+                    <h3>{{ produto.titulo }}</h3>
+                    <span class="card-produto-autor">{{ produto.autor }}</span>
+                    <p class="card-produto-desc">{{ produto.descricao }}</p>
+                    <div class="card-produto-rodape">
+                        <span class="card-produto-preco">R$ {{ produto.preco }}</span>
+                        <span class="status {{ produto.status_estoque.1 }}">{{ produto.estoque }} un.</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+    </main>
+{% endblock %}
+{% block extra_asides %}
+    <aside class="aside-carrinho" id="aside-carrinho">
+        <div class="aside-carrinho-topo">
+            <div>
+                <h3>Venda Atual</h3>
+                <span id="contador-itens-carrinho">0 itens selecionados</span>
+            </div>
+            <div class="carrinho-topo-acoes">
+                <button type="button" class="btn-limpar-carrinho" id="btn-limpar-carrinho">Limpar</button>
+                <button type="button" class="btn-fechar-menu" id="btn-fechar-carrinho" aria-label="Fechar carrinho">&times;</button>
+            </div>
+        </div>
+
+        <div class="lista-itens-carrinho" id="lista-itens-carrinho">
+            <div class="carrinho-vazio" id="msg-carrinho-vazio">
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#163C2B" stroke-opacity="0.35" stroke-width="1.8"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <p>Nenhum produto na comanda.<br>Clique em um card ao lado para iniciar.</p>
+            </div>
+        </div>
+
+        <div class="carrinho-rodape">
+            {% csrf_token %}
+            <div class="carrinho-campo">
+                <label for="pdv-cliente">Cliente (Nome ou CPF - opcional)</label>
+                <input type="text" id="pdv-cliente" placeholder="Ex: Maria Silva ou 000.000.000-00">
+            </div>
+
+            <div class="carrinho-campo">
+                <label for="pdv-pagamento">Forma de Pagamento</label>
+                <select id="pdv-pagamento">
+                    <option value="Pix">Pix</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                </select>
+            </div>
+
+            <div class="carrinho-duplo">
+                <div class="carrinho-campo">
+                    <label for="pdv-desconto">Desconto (R$)</label>
+                    <input type="number" id="pdv-desconto" min="0" step="0.01" placeholder="0,00">
+                </div>
+
+                <div class="carrinho-campo" id="box-valor-recebido" style="display: none;">
+                    <label for="pdv-recebido">Recebido (R$)</label>
+                    <input type="number" id="pdv-recebido" min="0" step="0.01" placeholder="0,00">
+                </div>
+            </div>
+
+            <div class="carrinho-troco" id="box-troco-pdv" style="display: none;">
+                <span>Troco:</span>
+                <strong id="valor-troco-pdv">R$ 0,00</strong>
+            </div>
+
+            <div class="carrinho-total-linha">
+                <span>Total a Pagar</span>
+                <strong id="valor-total-pdv">R$ 0,00</strong>
+            </div>
+
+            <button type="button" class="btn-finalizar-venda" id="btn-finalizar-venda" disabled>Finalizar Venda</button>
+        </div>
+    </aside>
+{% endblock %}
+{% block modals %}
+    <div class="modal-fundo" id="modal-comprovante">
+        <div class="modal-caixa modal-comprovante-card">
+            <div class="modal-topo">
+                <h3>Venda Concluída!</h3>
+                <button type="button" class="btn-fechar-modal" id="btn-fechar-comprovante" aria-label="Fechar">&times;</button>
+            </div>
+
+            <div class="comprovante-corpo">
+                <div class="icone-sucesso-venda">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <p class="comprovante-data" id="comp-data">27/12/2026</p>
+
+                <div class="comprovante-lista" id="comp-lista-itens"></div>
+
+                <div class="comprovante-resumo" id="comp-resumo-pagamento"></div>
+
+                <div class="modal-acoes" style="width: 100%;">
+                    <button type="button" class="btn-salvar" id="btn-nova-venda" style="width: 100%;">Iniciar Nova Venda</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-fundo" id="modal-historico-vendas">
+        <div class="modal-caixa modal-balanco-card">
+            <div class="modal-topo">
+                <div>
+                    <h3>Histórico de Vendas</h3>
+                    <span class="subtitulo-modal">Registro detalhado de vendas realizadas no balcão</span>
+                </div>
+                <button type="button" class="btn-fechar-modal" id="btn-fechar-historico-vendas" aria-label="Fechar">&times;</button>
+            </div>
+
+            <div class="modal-balanco-corpo">
+                <div class="balanco-filtros-barra">
+                    <input type="text" id="input-busca-hist-vendas" placeholder="Pesquisar por item, cliente/CPF, vendedor ou valor...">
+
+                    <div class="filtros-tipo" id="filtros-pag-hist">
+                        <button type="button" class="btn-filtro-tipo ativo" data-pag-hist="Todos">Todos</button>
+                        <button type="button" class="btn-filtro-tipo" data-pag-hist="Pix">Pix</button>
+                        <button type="button" class="btn-filtro-tipo" data-pag-hist="Dinheiro">Dinheiro</button>
+                        <button type="button" class="btn-filtro-tipo" data-pag-hist="Cartão">Cartão</button>
+                    </div>
+
+                    <div class="filtro-data-box">
+                        <input type="date" id="filtro-data-hist-vendas" aria-label="Filtrar por data">
+                        <button type="button" id="btn-limpar-data-hist" title="Limpar data" style="display: none;">&times;</button>
+                    </div>
+                </div>
+
+                <div class="tabela-container">
+                    <table class="tabela-acervo" id="tabela-historico-vendas">
+                        <thead>
+                            <tr>
+                                <th>Data e Hora</th>
+                                <th>Itens Vendidos</th>
+                                <th>Cliente / CPF</th>
+                                <th>Pagamento</th>
+                                <th>Desconto</th>
+                                <th>Total</th>
+                                <th>Vendedor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in historico_vendas %}
+                            <tr data-pagamento="{{ v.forma_pagamento }}" data-iso="{{ v.data_hora|date:'Y-m-d' }}" data-valor="{{ v.valor_total|stringformat:'.2f' }}">
+                                <td>{{ v.data_hora|date:"d/m/Y \à\s H:i" }}</td>
+                                <td>
+                                    <strong>
+                                        {% for it in v.itens.all %}{{ it.quantidade }}x {{ it.produto.titulo }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                    </strong>
+                                </td>
+                                <td>{{ v.cliente }}</td>
+                                <td><span class="status {% if v.forma_pagamento == 'Dinheiro' %}baixo{% else %}disponivel{% endif %}">{{ v.forma_pagamento }}</span></td>
+                                <td>R$ {{ v.desconto }}</td>
+                                <td><strong>R$ {{ v.valor_total }}</strong></td>
+                                <td>{{ v.vendedor.username|default:"Meu nome" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
