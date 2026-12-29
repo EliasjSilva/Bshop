@@ -1,6 +1,7 @@
 import json
 from decimal import Decimal
 from datetime import timedelta
+from django.contrib import messages
 
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -13,6 +14,24 @@ from django.views.decorators.http import require_POST
 
 from .forms import ProdutoForm
 from .models import ItemVenda, Movimentacao, Produto, Venda
+
+def _formatar_erros_produto(form):
+    nomes_campos = {
+        'titulo': 'Título / Nome do Artigo',
+        'categoria': 'Categoria',
+        'autor': 'Autor / Fabricante',
+        'origem': 'Origem da Entrada',
+        'estoque': 'Quantidade em Estoque',
+        'preco': 'Preço',
+        'imagem': 'Foto do Dispositivo',
+        'descricao': 'Descrição breve',
+        'observacoes': 'Observações',
+    }
+    mensagens = []
+    for campo, erros in form.errors.items():
+        nome_legivel = nomes_campos.get(campo, campo)
+        mensagens.append(f"{nome_legivel}: {' '.join(erros)}")
+    return " | ".join(mensagens)
 
 
 def _processar_cadastro_produto(request):
@@ -31,8 +50,27 @@ def _processar_cadastro_produto(request):
             origem=produto.origem,
             quantidade_texto=f'+{produto.estoque} un. (Cadastro inicial)'
         )
-        return True
-    return False
+        return True, None
+
+    # Monta a mensagem clara com o nome do campo e o erro exato
+    nomes_campos = {
+        'titulo': 'Título / Nome do Artigo',
+        'categoria': 'Categoria',
+        'autor': 'Autor / Fabricante',
+        'origem': 'Origem da Entrada',
+        'estoque': 'Quantidade em Estoque',
+        'preco': 'Preço',
+        'imagem': 'Foto do Dispositivo',
+        'descricao': 'Descrição breve',
+        'observacoes': 'Observações',
+    }
+    mensagens = []
+    for campo, erros in form.errors.items():
+        nome_legivel = nomes_campos.get(campo, campo)
+        mensagens.append(f"{nome_legivel}: {' '.join(erros)}")
+
+    return False, " | ".join(mensagens)
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('home')
@@ -57,8 +95,10 @@ def logout_view(request):
 
 @login_required
 def home(request):
+    erro_cadastro = None
     if request.method == 'POST':
-        if _processar_cadastro_produto(request):
+        sucesso, erro_cadastro = _processar_cadastro_produto(request)
+        if sucesso:
             return redirect('home')
 
     agora = timezone.localtime()
@@ -80,14 +120,17 @@ def home(request):
         'pedidos_30d': Venda.objects.filter(data_hora__gte=agora - timedelta(days=30)).count(),
         'pedidos_60d': Venda.objects.filter(data_hora__gte=agora - timedelta(days=60)).count(),
         'form': ProdutoForm(),
+        'erro_cadastro': erro_cadastro,
     }
     return render(request, 'book/home.html', contexto)
 
 
 @login_required
 def acervo(request):
+    erro_cadastro = None
     if request.method == 'POST':
-        if _processar_cadastro_produto(request):
+        sucesso, erro_cadastro = _processar_cadastro_produto(request)
+        if sucesso:
             return redirect('acervo')
 
     agora = timezone.localtime()
@@ -127,6 +170,7 @@ def acervo(request):
     return render(request, 'book/acervo.html', {
         'produtos_detalhados': produtos_detalhados,
         'form': ProdutoForm(),
+        'erro_cadastro': erro_cadastro,
     })
 
 @login_required
@@ -150,8 +194,11 @@ def editar_produto_acervo(request, produto_id):
             origem=produto_editado.origem,
             quantidade_texto='Dados atualizados'
         )
+    else:
+        messages.error(request, _formatar_erros_produto(form))
 
     return redirect('acervo')
+
 
 @login_required
 @require_POST
@@ -162,21 +209,38 @@ def excluir_produto_acervo(request, produto_id):
         qtd_remover = int(dados.get('quantidade', 0))
     except (ValueError, TypeError, json.JSONDecodeError):
         return JsonResponse({'erro': 'Dados inválidos.'}, status=400)
-    
+
+    if produto.estoque <= 0:
+        return JsonResponse({'erro': 'Este item já está com o estoque zerado (0 un.).'}, status=400)
+
+    if qtd_remover < 1:
+        return JsonResponse({'erro': 'A quantidade para baixa deve ser maior que zero.'}, status=400)
+
+    qtd_real = min(qtd_remover, produto.estoque)
+    zerou_total = (qtd_real >= produto.estoque)
+    texto_mov = f'-{qtd_real} un. (Zerado)' if zerou_total else f'-{qtd_real} un. (Baixa)'
+
     Movimentacao.objects.create(
         produto=produto,
         responsavel=request.user if request.user.is_authenticated else None,
         acao='Exclusão',
         origem=produto.origem,
-        quantidade_texto=f'-{qtd_remover} un.'
+        quantidade_texto=texto_mov
     )
 
-    if produto.estoque == 0 or qtd_remover >= produto.estoque:
+    if zerou_total:
         try:
             produto.delete()
-            return JsonResponse({'sucesso': True, 'excluido_completo': True, 'novo_estoque': 0})
+            return JsonResponse({
+                'sucesso': True,
+                'excluido_completo': True,
+                'novo_estoque': 0,
+                'aviso': 'O estoque foi zerado e, como este item não possui vendas registradas, ele foi excluído definitivamente do acervo.'
+            })
         except ProtectedError:
             produto.estoque = 0
+            if request.user.is_authenticated:
+                produto.atualizado_por = request.user
             produto.save()
             return JsonResponse({
                 'sucesso': True,
@@ -185,18 +249,10 @@ def excluir_produto_acervo(request, produto_id):
                 'aviso': 'Este item já possui vendas registradas, então o estoque foi zerado para manter o histórico financeiro.'
             })
 
-    produto.estoque = max(0, produto.estoque - qtd_remover)
+    produto.estoque = max(0, produto.estoque - qtd_real)
     if request.user.is_authenticated:
         produto.atualizado_por = request.user
     produto.save()
-
-    Movimentacao.objects.create(
-        produto=produto,
-        responsavel=request.user if request.user.is_authenticated else None,
-        acao='Edição',
-        origem=produto.origem,
-        quantidade_texto=f'-{qtd_remover} un. removidas'
-    )
 
     return JsonResponse({
         'sucesso': True,
@@ -284,11 +340,12 @@ def finalizar_venda_pdv(request):
         'vendedor': vendedor.username if vendedor else 'Meu nome',
         'estoques': estoques_atualizados
     })
+
 @login_required
 def gestao(request):
     agora = timezone.localtime()
-    vendas_qs = Venda.objects.prefetch_related('itens__produto').all()
-    movs_qs = Movimentacao.objects.select_related('produto').filter(acao='Adição').exclude(quantidade_texto__icontains='inicial')
+    vendas_qs = Venda.objects.select_related('vendedor').prefetch_related('itens__produto').all()
+    movs_qs = Movimentacao.objects.select_related('produto').filter(acao='Adição')
 
     lucro_total = vendas_qs.aggregate(total=Sum('valor_total'))['total'] or Decimal('0.00')
     lucro_7d = vendas_qs.filter(data_hora__gte=agora - timedelta(days=7)).aggregate(total=Sum('valor_total'))['total'] or Decimal('0.00')
@@ -306,6 +363,8 @@ def gestao(request):
             'titulo': item.produto.titulo,
             'categoria': cat_plural,
             'tipo': 'Saida',
+            'subtipo': 'Venda',
+            'is_doacao': False,
             'qtd': item.quantidade,
             'valor': item.subtotal,
         })
@@ -313,24 +372,28 @@ def gestao(request):
     for mov in movs_qs:
         cat_plural = 'Livros' if mov.produto.categoria == 'Livro' else ('Artigos' if mov.produto.categoria == 'Artigo Religioso' else 'Afins')
         qtd_num = int(''.join(filter(str.isdigit, mov.quantidade_texto)) or 0)
-        if mov.origem == 'Doação':
-            valor_entrada = Decimal('0.00')
-        else:
-            valor_entrada = (mov.produto.custo_unitario or mov.produto.preco) * qtd_num
-            gasto_total += valor_entrada
+
+        valor_total_lote = (mov.produto.custo_unitario or mov.produto.preco) * qtd_num
+        is_doacao = (mov.origem == 'Doação')
+
+        if not is_doacao:
+            gasto_total += valor_total_lote
+
+        is_inicial = 'inicial' in (mov.quantidade_texto or '').lower()
 
         fluxo.append({
             'data_hora': mov.data_hora,
             'titulo': f"{mov.produto.titulo} ({mov.origem})",
             'categoria': cat_plural,
             'tipo': 'Entrada',
+            'subtipo': 'Cadastro inicial' if is_inicial else 'Reposição',
+            'is_doacao': is_doacao,
             'qtd': qtd_num,
-            'valor': valor_entrada,
+            'valor': valor_total_lote,
         })
 
-    fluxo.sort(key=lambda x: x['data_hora'], reverse=True)    
+    fluxo.sort(key=lambda x: x['data_hora'], reverse=True)
     ultimos_vendidos = ItemVenda.objects.select_related('venda', 'produto').order_by('-venda__data_hora', '-id')[:10]
-
 
     return render(request, 'book/gestao.html', {
         'lucro_total': lucro_total,
@@ -341,6 +404,7 @@ def gestao(request):
         'lucro_90d': lucro_90d,
         'fluxo_movimentacoes': fluxo,
         'ultimos_vendidos': ultimos_vendidos,
+        'historico_vendas': vendas_qs,
     })
 
 

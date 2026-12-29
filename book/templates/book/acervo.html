@@ -1,283 +1,254 @@
 {% extends 'book/base.html' %}
-
 {% block title %}Shopping - Acervo{% endblock %}
+{% block body_class %}pagina-acervo{% endblock %}
 
 {% block content %}
-    <header class="busca">
-        <button type="button" class="btn-menu-mobile" id="btn-menu" aria-label="Abrir menu">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+<header class="busca">
+    <button type="button" class="btn-menu-mobile" id="btn-menu" aria-label="Abrir menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+    </button>
+
+    {% include 'book/includes/notificacoes.html' %}
+
+    <form class="form-pesquisa" id="form-busca-acervo">
+        <input type="text" id="input-busca-acervo" placeholder="Pesquisar por título, autor ou categoria...">
+    </form>
+
+    <div class="adicionar">
+        <button type="button" class="btn-novo" id="btn-abrir-modal">
+            + <span class="texto-btn-novo">Adicionar Conteúdo</span>
         </button>
+    </div>
+</header>
 
-        {% include 'book/includes/notificacoes.html' %}
-
-        <form class="form-pesquisa" id="form-busca-home"> <!-- (no acervo.html: id="form-busca-acervo") -->
-            <input type="text" id="input-busca-home" placeholder="Pesquisar..."> <!-- (no acervo.html: id="input-busca-acervo") -->
-        </form>
-
-        <div class="adicionar">
-            <button type="button" class="btn-novo" id="btn-abrir-modal">
-                <span>+</span> <span class="texto-btn-novo">Adicionar Conteúdo</span>
-            </button>
-        </div>
-    </header>
-
-
-    <main class="area-dados">
-        <div class="topo-acervo">
-            <div>
-                <h2>Acervo Completo</h2>
-                <p>Clique em qualquer artigo para ver detalhes, lucro, observações, editar ou excluir.</p>
-            </div>
-
-            <div class="filtros-acervo-grupo" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-                <div class="filtros-categoria">
-                    <button type="button" class="btn-filtro ativo" data-filtro="Todos">Todos</button>
-                    <button type="button" class="btn-filtro" data-filtro="Livro">Livros</button>
-                    <button type="button" class="btn-filtro" data-filtro="Artigo Religioso">Artigos Religiosos</button>
-                    <button type="button" class="btn-filtro" data-filtro="Afins">Afins</button>
-                </div>
-
-                <div class="filtros-tipo" id="filtros-status-acervo">
-                    <button type="button" class="btn-filtro-tipo ativo" data-status-acervo="Todos">Todos Status</button>
-                    <button type="button" class="btn-filtro-tipo" data-status-acervo="Baixo">Estoque Baixo</button>
-                    <button type="button" class="btn-filtro-tipo" data-status-acervo="Esgotado">Esgotados</button>
-                </div>
-            </div>
-
+<section class="area-dados">
+    <div class="topo-acervo">
+        <div>
+            <h2>Acervo</h2>
+            <p>Gerencie os livros, artigos religiosos e afins cadastrados no sistema.</p>
         </div>
 
-        <section class="grid-acervo" id="grid-acervo">
-            {% for item in produtos_detalhados %}
-            {% with produto=item.obj %}
-            <article class="card-produto"
-                data-id="{{ produto.id }}"
-                data-categoria="{{ produto.categoria }}"
-                data-origem="{{ produto.origem }}"
-                data-preco="{{ produto.preco|stringformat:'.2f' }}"
-                data-venda-1d="{{ item.venda_1d }}"
-                data-venda-7d="{{ item.venda_7d }}"
-                data-venda-30d="{{ item.venda_30d }}"
-                data-data="{{ produto.criado_em|date:'d/m/Y \à\s H:i' }}"
-                data-usuario="{{ produto.criado_por.username|default:'Meu nome' }}"
-                data-ultima-edicao="{{ produto.atualizado_em|date:'d/m/Y \à\s H:i' }}"
-                data-editado-por="{{ produto.atualizado_por.username|default:'Meu nome' }}"
-                data-qtd-ultima-acao="+{{ produto.estoque }} un."
-                data-total-entrou="{{ item.total_entrou }}"
-                data-total-saiu="{{ item.total_saiu }}"
-                data-lucro="{{ item.lucro }}"
-                data-obs="{{ produto.observacoes|default:produto.descricao }}">
-                <div class="card-produto-img">
-                    <span class="tag-categoria">{{ produto.categoria }}</span>
-                    <img src="{% if produto.imagem %}{{ produto.imagem.url }}{% endif %}" alt="{{ produto.titulo }}">
-                </div>
-                <div class="card-produto-corpo">
-                    <h3>{{ produto.titulo }}</h3>
-                    <span class="card-produto-autor">{{ produto.autor }}</span>
-                    <p class="card-produto-desc">{{ produto.descricao }}</p>
-                    <div class="card-produto-rodape">
-                        <span class="card-produto-preco">R$ {{ produto.preco }}</span>
-                        <span class="status {{ produto.status_estoque.1 }}">{{ produto.estoque }} un.</span>
-                    </div>
-                </div>
-            </article>
-            {% endwith %}
-            {% endfor %}
-        </section>
+        <div class="filtros-categoria">
+            <button type="button" class="btn-filtro ativo" data-filtro="Todos">Todos</button>
+            <button type="button" class="btn-filtro" data-filtro="Livro">Livros</button>
+            <button type="button" class="btn-filtro" data-filtro="Artigo Religioso">Artigos Religiosos</button>
+            <button type="button" class="btn-filtro" data-filtro="Afins">Afins</button>
+        </div>
 
-    </main>
+        <div class="filtros-categoria">
+            <button type="button" class="btn-filtro ativo" data-status-acervo="Todos">Todos os Status</button>
+            <button type="button" class="btn-filtro" data-status-acervo="Baixo">Estoque Baixo</button>
+            <button type="button" class="btn-filtro" data-status-acervo="Esgotado">Esgotados</button>
+        </div>
+    </div>
+
+<section class="grid-acervo" id="grid-acervo">
+    {% for item in produtos_detalhados %}
+    {% with p=item.obj %}
+    <article class="card-produto"
+             data-id="{{ p.id }}"
+             data-categoria="{{ p.categoria }}"
+             data-origem="{{ p.origem }}"
+             data-preco="{{ p.preco }}"
+             data-obs="{{ p.observacoes|default:p.descricao }}"
+             data-data="{{ p.criado_em|date:'d/m/Y \à\s H:i' }}"
+             data-usuario="{{ p.criado_por.username|default:'Meu nome' }}"
+             data-ultima-edicao="{{ p.atualizado_em|date:'d/m/Y \à\s H:i' }}"
+             data-editado-por="{{ p.atualizado_por.username|default:'Meu nome' }}"
+             data-venda-1d="{{ item.venda_1d }}"
+             data-venda-7d="{{ item.venda_7d }}"
+             data-venda-30d="{{ item.venda_30d }}"
+             data-total-entrou="{{ item.total_entrou }}"
+             data-total-saiu="{{ item.total_saiu }}"
+             data-lucro="{{ item.lucro }}">
+        <div class="card-produto-img">
+            <img src="{% if p.imagem %}{{ p.imagem.url }}{% endif %}" alt="{{ p.titulo }}">
+            <span class="tag-categoria">{{ p.categoria }}</span>
+        </div>
+
+        <div class="card-produto-corpo">
+            <div class="card-produto-texto-scroll">
+                <h3>{{ p.titulo }}</h3>
+                <p class="card-produto-autor">{{ p.autor }}</p>
+                <p class="card-produto-desc">{{ p.descricao }}</p>
+            </div>
+
+            <div class="card-produto-rodape">
+                <span class="card-produto-preco">R$ {{ p.preco }}</span>
+                <span class="status {{ p.status_estoque.1 }}">{{ p.estoque }} un.</span>
+            </div>
+        </div>
+    </article>
+    {% endwith %}
+    {% empty %}
+    <p>Nenhum item cadastrado no acervo ainda. Clique em <strong>+ Adicionar Conteúdo</strong> para começar.</p>
+    {% endfor %}
+</section>
 {% endblock %}
-
 {% block modals %}
-    <!-- Modal Cadastro / Edição no Acervo -->
-    <div class="modal-fundo" id="modal-adicionar">
-        <div class="modal-caixa">
-            <div class="modal-topo">
-                <h3>Gerenciar Artigo do Acervo</h3>
-                <button type="button" class="btn-fechar-modal" id="btn-fechar-modal" aria-label="Fechar">&times;</button>
+<!-- MODAL 1: DETALHES DO ARTIGO -->
+<div class="modal-fundo" id="modal-detalhes">
+    <div class="modal-caixa modal-detalhes-card">
+        <button type="button" class="btn-fechar-flutuante" id="btn-fechar-detalhes">&times;</button>
+
+        <div class="detalhes-layout">
+            <div class="detalhes-img-box">
+                <span class="tag-categoria" id="det-categoria">Livro</span>
+                <img id="det-imagem" src="" alt="Imagem do artigo">
             </div>
 
-            <form id="form-adicionar-acervo" class="form-modal" method="post" action="{% url 'acervo' %}" enctype="multipart/form-data">
-                {% csrf_token %}
+            <div class="detalhes-info-box">
+                <h2 id="det-titulo">Título do Artigo</h2>
+                <p class="det-subtitulo" id="det-autor">Autor / Fabricante</p>
+
+                <div class="det-preco-estoque">
+                    <span class="det-preco" id="det-preco">R$ 0,00</span>
+                    <span class="status disponivel" id="det-estoque">0 un. restantes</span>
+                </div>
+
+                <div class="det-vendas-grid">
+                    <div class="venda-box">
+                        <span>Hoje (24h)</span>
+                        <strong id="det-venda-1d">0 un.</strong>
+                    </div>
+                    <div class="venda-box">
+                        <span>7 dias</span>
+                        <strong id="det-venda-7d">0 un.</strong>
+                    </div>
+                    <div class="venda-box">
+                        <span>30 dias</span>
+                        <strong id="det-venda-30d">0 un.</strong>
+                    </div>
+                </div>
+
+                <div class="det-balanco-item">
+                    <div class="balanco-item-celula">
+                        <span>Total Entrou</span>
+                        <strong id="det-total-entrou">0 un.</strong>
+                    </div>
+                    <div class="balanco-item-celula">
+                        <span>Total Saiu</span>
+                        <strong id="det-total-saiu">0 un.</strong>
+                    </div>
+                    <div class="balanco-item-celula">
+                        <span>Restante</span>
+                        <strong id="det-qtd-restante">0 un.</strong>
+                    </div>
+                    <div class="balanco-item-celula destaque-lucro">
+                        <span>Faturamento</span>
+                        <strong id="det-lucro-item">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <div class="det-auditoria-grid">
+                    <div class="auditoria-box">
+                        <span>Cadastrado em</span>
+                        <strong id="det-data">--/--/----</strong>
+                        <small>por <span id="det-usuario">Meu nome</span></small>
+                    </div>
+                    <div class="auditoria-box">
+                        <span>Última edição</span>
+                        <strong id="det-ultima-edicao">--/--/----</strong>
+                        <small>por <span id="det-editado-por">Meu nome</span> (<span id="det-qtd-acao">+0 un.</span>)</small>
+                    </div>
+                </div>
+
+                <div class="det-obs">
+                    <strong>Observações</strong>
+                    <p id="det-observacoes">—</p>
+                </div>
+
+                <div class="det-acoes">
+                    <button type="button" class="btn-editar" id="btn-editar-item">Editar Artigo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- MODAL 2: ADICIONAR / EDITAR ARTIGO -->
+<div class="modal-fundo" id="modal-adicionar">
+    <div class="modal-caixa">
+        <div class="modal-topo">
+            <div>
+                <h3>Adicionar / Editar Artigo</h3>
+                <span class="subtitulo-modal">Preencha os dados do item no acervo</span>
+            </div>
+            <button type="button" class="btn-fechar-modal" id="btn-fechar-modal">&times;</button>
+        </div>
+
+        <form class="form-modal" method="POST" action="{% url 'acervo' %}" enctype="multipart/form-data" id="form-adicionar-acervo">
+            {% csrf_token %}
+
+            <div class="campo-grupo">
+                <label for="item-titulo">Título / Nome do Artigo</label>
+                <input type="text" name="titulo" id="item-titulo" required placeholder="Ex: Contos Clássicos" maxlength="150">
+            </div>
+
+            <div class="campo-duplo">
                 <div class="campo-grupo">
-                    <label for="item-titulo">Título / Nome do Artigo</label>
-                    <input type="text" id="item-titulo" name="titulo" placeholder="Ex: Imitação de Cristo" required>
+                    <label for="item-categoria">Categoria</label>
+                    <select name="categoria" id="item-categoria" required>
+                        <option value="Livro">Livro</option>
+                        <option value="Artigo Religioso">Artigo Religioso</option>
+                        <option value="Afins">Afins</option>
+                    </select>
                 </div>
 
-                <div class="campo-duplo">
-                    <div class="campo-grupo">
-                        <label for="item-categoria">Categoria</label>
-                        <select id="item-categoria" name="categoria" required>
-                            <option value="Livro">Livro</option>
-                            <option value="Artigo Religioso">Artigo Religioso</option>
-                            <option value="Afins">Afins</option>
-                        </select>
-                    </div>
-
-                    <div class="campo-grupo">
-                        <label for="item-autor">Autor / Fabricante</label>
-                        <input type="text" id="item-autor" name="autor" placeholder="Ex: Tomás de Kempis" required>
-                    </div>
-
+                <div class="campo-grupo">
+                    <label for="item-autor">Autor / Fabricante</label>
+                    <input type="text" name="autor" id="item-autor" maxlength="150" required placeholder="Ex: Hans C. Andersen">
                 </div>
+            </div>
+
+            <div class="campo-duplo">
                 <div class="campo-grupo">
                     <label for="item-origem">Origem da Entrada</label>
-                    <select id="item-origem" name="origem" required>
+                    <select name="origem" id="item-origem" required>
                         <option value="Compra">Compra (gera gasto)</option>
                         <option value="Doação">Doação (custo zero)</option>
                     </select>
                 </div>
 
-
-                <div class="campo-duplo">
-                    <div class="campo-grupo" id="grupo-estoque-modal">
-                        <label for="item-estoque">Quantidade em Estoque</label>
-                        <input type="number" id="item-estoque" name="estoque" min="0" value="10" required>
-                    </div>
-
-                    <div class="campo-grupo">
-                        <label for="item-preco">Preço (R$)</label>
-                        <input type="number" id="item-preco" name="preco" step="0.01" min="0" placeholder="49.90" required>
-                    </div>
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="item-imagem-arquivo">Foto do Dispositivo (opcional)</label>
-                    <input type="file" id="item-imagem-arquivo" name="imagem" accept="image/*">
-                    <div class="preview-upload" id="box-preview-imagem" style="display: none;">
-                        <img id="preview-imagem" src="" alt="Pré-visualização">
-                        <button type="button" id="btn-remover-foto">Remover foto</button>
-                    </div>
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="item-desc">Descrição breve</label>
-                    <input type="text" id="item-desc" name="descricao" placeholder="Ex: Edição de bolso com capa flexível" required>
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="item-obs">Observações</label>
-                    <input type="text" id="item-obs" name="observacoes" placeholder="Ex: Prateleira B2, edição especial...">
-                </div>
-
-                <div class="modal-acoes">
-                    <button type="button" class="btn-cancelar" id="btn-cancelar-modal">Cancelar</button>
-                    <button type="submit" class="btn-salvar">Salvar Artigo</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Detalhes do Card -->
-    <div class="modal-fundo" id="modal-detalhes">
-        <div class="modal-caixa modal-detalhes-card">
-            <button type="button" class="btn-fechar-flutuante" id="btn-fechar-detalhes" aria-label="Fechar">&times;</button>
-
-            <div class="detalhes-layout">
-                <div class="detalhes-img-box">
-                    <span class="tag-categoria" id="det-categoria">Livro</span>
-                    <img id="det-imagem" src="" alt="Imagem do artigo">
-                </div>
-
-                <div class="detalhes-info-box">
-                    <h2 id="det-titulo">Título do Artigo</h2>
-                    <p class="det-subtitulo" id="det-autor">Autor / Fabricante</p>
-
-                    <div class="det-preco-estoque">
-                        <span class="det-preco" id="det-preco">R$ 0,00</span>
-                        <span class="status disponivel" id="det-estoque">0 un. restantes</span>
-                    </div>
-
-                    <div class="det-vendas-grid">
-                        <div class="venda-box">
-                            <span>Vendas (1 dia)</span>
-                            <strong id="det-venda-1d">0 un.</strong>
-                        </div>
-                        <div class="venda-box">
-                            <span>Vendas (7 dias)</span>
-                            <strong id="det-venda-7d">0 un.</strong>
-                        </div>
-                        <div class="venda-box">
-                            <span>Vendas (30 dias)</span>
-                            <strong id="det-venda-30d">0 un.</strong>
-                        </div>
-                    </div>
-
-                    <div class="det-balanco-item">
-                        <div class="balanco-item-celula">
-                            <span>Total Entrou / Adic.</span>
-                            <strong id="det-total-entrou">0 un.</strong>
-                        </div>
-                        <div class="balanco-item-celula">
-                            <span>Total Saiu / Vendidos</span>
-                            <strong id="det-total-saiu">0 un.</strong>
-                        </div>
-                        <div class="balanco-item-celula">
-                            <span>Qtd. Restante</span>
-                            <strong id="det-qtd-restante">0 un.</strong>
-                        </div>
-                        <div class="balanco-item-celula destaque-lucro">
-                            <span>Lucro do Item</span>
-                            <strong id="det-lucro-item">R$ 0,00</strong>
-                        </div>
-                    </div>
-
-                    <div class="det-auditoria-grid">
-                        <div class="auditoria-box">
-                            <span>Adicionado em</span>
-                            <strong id="det-data">--/--/----</strong>
-                            <small>Por: <span id="det-usuario">Meu nome</span></small>
-                        </div>
-                        <div class="auditoria-box">
-                            <span>Última edição</span>
-                            <strong id="det-ultima-edicao">--/--/----</strong>
-                            <small>Por: <span id="det-editado-por">Meu nome</span> (<span id="det-qtd-acao">--</span>)</small>
-                        </div>
-                    </div>
-
-                    <div class="det-obs">
-                        <strong>Observações:</strong>
-                        <p id="det-observacoes">Sem observações.</p>
-                    </div>
-
-                    <div class="det-acoes">
-                        <button type="button" class="btn-editar" id="btn-editar-item">Editar Artigo</button>
-                        <button type="button" class="btn-excluir" id="btn-excluir-item">Excluir</button>
-                    </div>
+                <div class="campo-grupo" id="grupo-estoque-modal">
+                    <label for="item-estoque">Quantidade em Estoque</label>
+                    <input type="number" name="estoque" id="item-estoque" min="0" value="1" required>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Modal Confirmar Exclusão com Barra Deslizante -->
-    <div class="modal-fundo" id="modal-confirmar-exclusao">
-        <div class="modal-caixa modal-exclusao">
-            <div class="modal-exclusao-corpo">
-            {% csrf_token %}
-                <div class="icone-alerta-exclusao">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                </div>
+            <div class="campo-grupo">
+                <label for="item-preco">Preço (R$)</label>
+                <input type="number" name="preco" id="item-preco" step="0.01" min="0" required placeholder="0.00">
+            </div>
 
-                <h3>Remover do Estoque</h3>
-                <p>Selecione quantas unidades de <strong id="nome-item-exclusao">"Artigo"</strong> deseja remover:</p>
-
-                <div class="controle-qtd-exclusao" id="box-slider-exclusao">
-                    <div class="qtd-visor">
-                        <span>Quantidade a remover:</span>
-                        <strong id="valor-qtd-exclusao">1</strong>
-                    </div>
-                    <input type="range" id="slider-qtd-exclusao" min="1" max="10" value="1">
-                    <div class="qtd-atalhos">
-                        <span id="max-qtd-exclusao">de 10 un.</span>
-                        <button type="button" class="btn-selecionar-tudo" id="btn-selecionar-tudo">Selecionar tudo</button>
-                    </div>
-                </div>
-
-                <div class="exclusao-acoes">
-                    <button type="button" class="btn-cancelar" id="btn-cancelar-exclusao">Cancelar</button>
-                    <button type="button" class="btn-confirmar-excluir" id="btn-confirmar-exclusao">Remover 1 un.</button>
+            <div class="campo-grupo">
+                <label for="item-imagem-arquivo">Foto do Dispositivo (opcional)</label>
+                <input type="file" name="imagem" id="item-imagem-arquivo" accept="image/*">
+                <div class="preview-upload" id="box-preview-imagem" style="display: none;">
+                    <img id="preview-imagem" src="" alt="Pré-visualização">
+                    <button type="button" id="btn-remover-foto">Remover foto</button>
                 </div>
             </div>
-        </div>
+
+            <div class="campo-grupo">
+                <label for="item-desc">Descrição breve</label>
+                <input type="text" name="descricao" id="item-desc" maxlength="300" required placeholder="Resumo curto do item">
+            </div>
+
+            <div class="campo-grupo">
+                <label for="item-obs">Observações</label>
+                <input type="text" name="observacoes" id="item-obs" placeholder="Detalhes extras, edição, fornecedor...">
+            </div>
+
+            <div class="modal-acoes">
+                <button type="button" class="btn-cancelar" id="btn-cancelar-modal">Cancelar</button>
+                <button type="submit" class="btn-salvar">Salvar no Acervo</button>
+            </div>
+        </form>
     </div>
+</div>
+
 {% endblock %}
-

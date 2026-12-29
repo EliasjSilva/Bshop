@@ -135,6 +135,36 @@
     {% block extra_asides %}{% endblock %}
     {% block modals %}{% endblock %}
 
+    <!-- Modal Global de Avisos e Alertas -->
+    <div id="modal-aviso-sistema" class="modal-fundo" role="dialog" aria-modal="true" aria-labelledby="aviso-sistema-titulo">
+        <div class="modal-caixa modal-aviso-card" id="modal-aviso-caixa">
+            <div class="modal-exclusao-corpo">
+                <div class="icone-alerta-exclusao" id="aviso-sistema-icone">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+                <h3 id="aviso-sistema-titulo">Aviso</h3>
+                <p id="aviso-sistema-mensagem"></p>
+                <div class="exclusao-acoes">
+                    <button type="button" class="btn-salvar" id="btn-fechar-aviso-sistema" style="width: 100%;">Entendi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if erro_cadastro %}
+    <div id="erro-backend-cadastro" data-mensagem="{{ erro_cadastro }}" style="display: none;"></div>
+    {% elif messages %}
+        {% for message in messages %}
+            {% if message.tags == 'error' %}
+            <div id="erro-backend-cadastro" data-mensagem="{{ message }}" style="display: none;"></div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
     <script src="{% static 'book/javascripts.js' %}"></script>
 </body>
 </html>

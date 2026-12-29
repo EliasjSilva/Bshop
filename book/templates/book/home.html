@@ -162,7 +162,7 @@
                 {% csrf_token %}
                 <div class="campo-grupo">
                     <label for="item-titulo">Título / Nome do Artigo</label>
-                    <input type="text" id="item-titulo" name="titulo" placeholder="Ex: Imitação de Cristo" required>
+                    <input type="text" id="item-titulo" name="titulo" placeholder="Ex: Contos Clássicos" maxlength="150" required>
                 </div>
 
                 <div class="campo-duplo">
@@ -177,7 +177,7 @@
 
                     <div class="campo-grupo">
                         <label for="item-autor">Autor / Fabricante</label>
-                        <input type="text" id="item-autor" name="autor" placeholder="Ex: Tomás de Kempis" required>
+                        <input type="text" id="item-autor" name="autor" placeholder="Ex: Hans C. Andersen" maxlength="150" required>
                     </div>
                 </div>
                 <div class="campo-grupo">
@@ -212,7 +212,7 @@
 
                 <div class="campo-grupo">
                     <label for="item-desc">Descrição breve</label>
-                    <input type="text" id="item-desc" name="descricao" placeholder="Ex: Edição de bolso com capa flexível" required>
+                    <input type="text" id="item-desc" name="descricao" placeholder="Ex: Edição de bolso com capa flexível" max_length=300 required>
                 </div>
 
                 <div class="campo-grupo">

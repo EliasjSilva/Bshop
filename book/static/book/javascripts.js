@@ -20,6 +20,100 @@ function fecharMenu() {
 
 if (btnFecharMenu) btnFecharMenu.addEventListener("click", fecharMenu);
 if (overlay) overlay.addEventListener("click", fecharMenu);
+// ==========================================
+// AUXILIAR GLOBAL: MODAL DE AVISO / ALERTA
+// ==========================================
+function mostrarModalAviso(mensagem, titulo = "Aviso", tipo = "aviso") {
+    const modalAviso = document.getElementById("modal-aviso-sistema");
+    const caixaAviso = document.getElementById("modal-aviso-caixa");
+    const elTitulo = document.getElementById("aviso-sistema-titulo");
+    const elMensagem = document.getElementById("aviso-sistema-mensagem");
+    const btnFechar = document.getElementById("btn-fechar-aviso-sistema");
+
+    if (!modalAviso || !elTitulo || !elMensagem || !btnFechar) {
+        alert(mensagem);
+        return Promise.resolve();
+    }
+
+    elTitulo.textContent = titulo;
+    elMensagem.textContent = mensagem;
+    caixaAviso.classList.toggle("tipo-erro", tipo === "erro");
+    modalAviso.classList.add("ativo");
+
+    return new Promise((resolve) => {
+        const fechar = () => {
+            modalAviso.classList.remove("ativo");
+            btnFechar.removeEventListener("click", fechar);
+            modalAviso.removeEventListener("click", fecharFora);
+            resolve();
+        };
+
+        const fecharFora = (e) => {
+            if (e.target === modalAviso) fechar();
+        };
+
+        btnFechar.addEventListener("click", fechar);
+        modalAviso.addEventListener("click", fecharFora);
+        btnFechar.focus();
+    });
+}
+
+
+
+function mostrarModalConfirmacao(mensagem, titulo = "Confirmar Exclusão") {
+    let modalConf = document.getElementById("modal-confirmacao-dinamico");
+    if (!modalConf) {
+        modalConf = document.createElement("div");
+        modalConf.id = "modal-confirmacao-dinamico";
+        modalConf.className = "modal-fundo";
+        modalConf.style.zIndex = "1600";
+        modalConf.innerHTML = `
+            <div class="modal-caixa modal-exclusao">
+                <div class="modal-exclusao-corpo">
+                    <div class="icone-alerta-exclusao">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    <h3 id="conf-dinamico-titulo"></h3>
+                    <p id="conf-dinamico-mensagem"></p>
+                    <div class="exclusao-acoes">
+                        <button type="button" class="btn-cancelar" id="btn-conf-dinamico-nao">Cancelar</button>
+                        <button type="button" class="btn-confirmar-excluir" id="btn-conf-dinamico-sim">Sim, excluir definitivamente</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalConf);
+    }
+
+    document.getElementById("conf-dinamico-titulo").textContent = titulo;
+    document.getElementById("conf-dinamico-mensagem").textContent = mensagem;
+    modalConf.classList.add("ativo");
+
+    return new Promise((resolve) => {
+        const btnSim = document.getElementById("btn-conf-dinamico-sim");
+        const btnNao = document.getElementById("btn-conf-dinamico-nao");
+
+        const finalizar = (resultado) => {
+            modalConf.classList.remove("ativo");
+            btnSim.removeEventListener("click", onSim);
+            btnNao.removeEventListener("click", onNao);
+            modalConf.removeEventListener("click", onFora);
+            resolve(resultado);
+        };
+
+        const onSim = () => finalizar(true);
+        const onNao = () => finalizar(false);
+        const onFora = (e) => { if (e.target === modalConf) finalizar(false); };
+
+        btnSim.addEventListener("click", onSim);
+        btnNao.addEventListener("click", onNao);
+        modalConf.addEventListener("click", onFora);
+    });
+}
 
 // ==========================================
 // 2. DATA E SAUDAÇÃO (Apenas na home.html)
@@ -85,8 +179,6 @@ if (btnNotificacao && dropdownNotif) {
     dropdownNotif.addEventListener("click", (e) => e.stopPropagation());
     document.addEventListener("click", () => dropdownNotif.classList.remove("ativo"));
 }
-
-
 // ==========================================
 // AUXILIARES: TEXTO SEM ACENTO E BUSCA POR VALOR APROXIMADO
 // ==========================================
@@ -105,6 +197,7 @@ function extrairValorNumericoBusca(termo) {
     const numero = parseFloat(limpo.replace(",", "."));
     return isNaN(numero) ? null : numero;
 }
+
 function extrairValoresDoTexto(texto) {
     const matches = texto.match(/R\$\s*[\d.,]+/gi);
     if (!matches) return [];
@@ -137,7 +230,6 @@ function correspondeBusca(textoOriginal, termoOriginal, valorExplicito = null) {
 
     return false;
 }
-
 // ==========================================
 // AUXILIARES: PAGINAÇÃO RESPONSIVA E ESTADO VAZIO (SVG)
 // ==========================================
@@ -214,7 +306,6 @@ function criarCaixaNaoEncontrado(aoLimpar) {
     box.querySelector(".btn-limpar-busca").addEventListener("click", aoLimpar);
     return box;
 }
-
 // ==========================================
 // 4. UPLOAD DE FOTO E MODAL CADASTRO (Home e Acervo)
 // ==========================================
@@ -252,6 +343,7 @@ if (inputArquivo) {
 }
 
 if (btnRemoverFoto) btnRemoverFoto.addEventListener("click", limparFotoUpload);
+
 function fecharModalCadastro() {
     if (!modalAdicionar) return;
     modalAdicionar.classList.remove("ativo");
@@ -267,7 +359,11 @@ function fecharModalCadastro() {
 }
 
 if (btnAbrirModal && modalAdicionar) {
-    btnAbrirModal.addEventListener("click", () => modalAdicionar.classList.add("ativo"));
+    btnAbrirModal.addEventListener("click", () => {
+        const grupoEstoque = document.getElementById("grupo-estoque-modal");
+        if (grupoEstoque) grupoEstoque.style.display = "";
+        modalAdicionar.classList.add("ativo");
+    });
 }
 if (btnFecharModal) btnFecharModal.addEventListener("click", fecharModalCadastro);
 if (btnCancelarModal) btnCancelarModal.addEventListener("click", fecharModalCadastro);
@@ -276,7 +372,6 @@ if (modalAdicionar) {
         if (e.target === modalAdicionar) fecharModalCadastro();
     });
 }
-
 // ==========================================
 // 4.1 TABELA E BUSCA DA HOME (Exclusivo #tabela-home)
 // ==========================================
@@ -300,6 +395,7 @@ if (tabelaHome && tbodyHome) {
     paginacaoHomeContainer.className = "paginacao-container";
     vazioHomeBox.insertAdjacentElement("afterend", paginacaoHomeContainer);
 }
+
 function atualizarTabelaHome(resetarPagina = false) {
     if (!tbodyHome) return;
     if (resetarPagina) paginaAtualHome = 1;
@@ -347,7 +443,6 @@ if (tbodyHome) {
         });
     }
 }
-
 // ==========================================
 // 5. PÁGINA ACERVO (acervo.html)
 // ==========================================
@@ -355,7 +450,7 @@ const gridAcervo = document.getElementById("grid-acervo");
 const modalDetalhes = document.getElementById("modal-detalhes");
 
 if (gridAcervo) {
-    const botoesFiltro = document.querySelectorAll(".btn-filtro");
+    const botoesFiltro = document.querySelectorAll("[data-filtro]");
     const botoesStatusAcervo = document.querySelectorAll("[data-status-acervo]");
     const inputBuscaAcervo = document.getElementById("input-busca-acervo");
     const formBuscaAcervo = document.getElementById("form-busca-acervo");
@@ -438,7 +533,6 @@ if (gridAcervo) {
             <circle cx="200" cy="78" r="22" fill="none" stroke="#163C2B" stroke-width="2" stroke-dasharray="10 6"/>
         `)
     };
-
     document.querySelectorAll(".card-produto").forEach((card) => {
         const img = card.querySelector("img");
         const cat = card.getAttribute("data-categoria") || "Livro";
@@ -515,22 +609,6 @@ if (gridAcervo) {
 
     if (inputBuscaAcervo) inputBuscaAcervo.addEventListener("input", () => filtrarCards(true));
     if (formBuscaAcervo) formBuscaAcervo.addEventListener("submit", (e) => { e.preventDefault(); filtrarCards(true); });
-
-
-    filtrarCards(true);
-
-    botoesFiltro.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            botoesFiltro.forEach((b) => b.classList.remove("ativo"));
-            btn.classList.add("ativo");
-            categoriaAtual = btn.getAttribute("data-filtro");
-            filtrarCards(true);
-        });
-    });
-
-    if (inputBuscaAcervo) inputBuscaAcervo.addEventListener("input", () => filtrarCards(true));
-    if (formBuscaAcervo) formBuscaAcervo.addEventListener("submit", (e) => { e.preventDefault(); filtrarCards(true); });
-
     if (modalDetalhes) {
         function formatarVendaEmDuasLinhas(elementoId, textoVenda) {
             const el = document.getElementById(elementoId);
@@ -587,7 +665,7 @@ if (gridAcervo) {
 
         const btnEditarItem = document.getElementById("btn-editar-item");
         if (btnEditarItem) {
-                btnEditarItem.addEventListener("click", () => {
+            btnEditarItem.addEventListener("click", () => {
                 const grupoEstoque = document.getElementById("grupo-estoque-modal");
                 if (grupoEstoque) grupoEstoque.style.display = "none";
                 if (!cardSelecionado || !modalAdicionar) return;
@@ -638,122 +716,9 @@ if (gridAcervo) {
                 modalDetalhes.classList.remove("ativo");
                 modalAdicionar.classList.add("ativo");
             });
-
-        }
-
-
-        const btnExcluirItem = document.getElementById("btn-excluir-item");
-        const modalConfirmarExclusao = document.getElementById("modal-confirmar-exclusao");
-        const nomeItemExclusao = document.getElementById("nome-item-exclusao");
-        const boxSliderExclusao = document.getElementById("box-slider-exclusao");
-        const sliderQtd = document.getElementById("slider-qtd-exclusao");
-        const valorQtdText = document.getElementById("valor-qtd-exclusao");
-        const maxQtdText = document.getElementById("max-qtd-exclusao");
-        const btnSelecionarTudo = document.getElementById("btn-selecionar-tudo");
-        const btnCancelarExclusao = document.getElementById("btn-cancelar-exclusao");
-        const btnConfirmarExclusao = document.getElementById("btn-confirmar-exclusao");
-        let estoqueAtualItem = 0;
-
-        function atualizarTextoBotaoExclusao() {
-            const qtd = parseInt(sliderQtd.value, 10);
-            valorQtdText.textContent = qtd;
-            btnConfirmarExclusao.textContent = (estoqueAtualItem === 0 || qtd >= estoqueAtualItem)
-                ? "Excluir item completo"
-                : `Remover ${qtd} un.`;
-        }
-
-        if (btnExcluirItem && modalConfirmarExclusao) {
-            btnExcluirItem.addEventListener("click", () => {
-                if (!cardSelecionado) return;
-                const titulo = cardSelecionado.querySelector("h3").textContent;
-                estoqueAtualItem = parseInt(cardSelecionado.querySelector(".status").textContent, 10) || 0;
-                nomeItemExclusao.textContent = `"${titulo}"`;
-
-                if (estoqueAtualItem <= 1) {
-                    boxSliderExclusao.style.display = "none";
-                    sliderQtd.max = 1;
-                    sliderQtd.value = 1;
-                } else {
-                    boxSliderExclusao.style.display = "flex";
-                    sliderQtd.min = 1;
-                    sliderQtd.max = estoqueAtualItem;
-                    sliderQtd.value = 1;
-                    maxQtdText.textContent = `de ${estoqueAtualItem} un.`;
-                }
-                atualizarTextoBotaoExclusao();
-                modalConfirmarExclusao.classList.add("ativo");
-            });
-
-            sliderQtd.addEventListener("input", atualizarTextoBotaoExclusao);
-            btnSelecionarTudo.addEventListener("click", () => {
-                sliderQtd.value = estoqueAtualItem;
-                atualizarTextoBotaoExclusao();
-            });
-
-            function fecharModalExclusao() { modalConfirmarExclusao.classList.remove("ativo"); }
-            btnCancelarExclusao.addEventListener("click", fecharModalExclusao);
-            modalConfirmarExclusao.addEventListener("click", (e) => { if (e.target === modalConfirmarExclusao) fecharModalExclusao(); });
-
-            btnConfirmarExclusao.addEventListener("click", async () => {
-                if (!cardSelecionado) return;
-                const produtoId = cardSelecionado.getAttribute("data-id");
-                const qtdRemover = parseInt(sliderQtd.value, 10);
-                const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
-
-                btnConfirmarExclusao.disabled = true;
-                btnConfirmarExclusao.textContent = "Processando...";
-
-                try {
-                    const resposta = await fetch(`/acervo/excluir/${produtoId}/`, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "X-CSRFToken": csrfToken
-                        },
-                        body: JSON.stringify({ quantidade: qtdRemover })
-                    });
-
-                    const dados = await resposta.json();
-                    if (!resposta.ok || !dados.sucesso) {
-                        throw new Error(dados.erro || "Erro ao remover do estoque.");
-                    }
-
-                    if (dados.aviso) alert(dados.aviso);
-
-                    if (dados.excluido_completo) {
-                        cardSelecionado.remove();
-                        cardSelecionado = null;
-                        filtrarCards(false);
-                        fecharModalExclusao();
-                        modalDetalhes.classList.remove("ativo");
-                    } else {
-                        const novoEstoque = dados.novo_estoque;
-                        const badgeCard = cardSelecionado.querySelector(".status");
-                        const badgeDetalhes = document.getElementById("det-estoque");
-                        badgeCard.textContent = `${novoEstoque} un.`;
-                        badgeDetalhes.textContent = `${novoEstoque} un. restantes`;
-                        document.getElementById("det-qtd-restante").textContent = `${novoEstoque} un.`;
-
-                        let classeStatus = "status disponivel";
-                        if (novoEstoque === 0) classeStatus = "status esgotado";
-                        else if (novoEstoque <= 5) classeStatus = "status baixo";
-
-                        badgeCard.className = classeStatus;
-                        badgeDetalhes.className = classeStatus;
-                        fecharModalExclusao();
-                    }
-                } catch (erro) {
-                    alert(erro.message);
-                } finally {
-                    btnConfirmarExclusao.disabled = false;
-                    atualizarTextoBotaoExclusao();
-                }
-            });
         }
     }
 }
-
-
 // ==========================================
 // 6. PÁGINA GESTÃO DE VENDAS (Exclusivo #tabela-gestao)
 // ==========================================
@@ -833,8 +798,6 @@ if (tabelaGestao) {
             }
         );
     }
-
-
     botoesCatGestao.forEach((btn) => {
         btn.addEventListener("click", () => {
             botoesCatGestao.forEach((b) => b.classList.remove("ativo"));
@@ -903,8 +866,6 @@ if (tabelaGestao) {
         overlay.addEventListener("click", () => asideVendidos.classList.remove("aberto"));
     }
 }
-
-
 // ==========================================
 // 7. MODAL BALANÇO: LUCROS E GASTOS TOTAIS
 // ==========================================
@@ -961,7 +922,6 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
         return partes.join(" e ");
     }
 
-
     const vazioBalancoBox = criarCaixaNaoEncontrado(() => {
         if (inputBuscaBalanco) inputBuscaBalanco.value = "";
         if (inputDataInicio) inputDataInicio.value = "";
@@ -998,9 +958,16 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
             linha.style.display = mostrar ? "" : "none";
             if (mostrar) {
                 visiveis++;
-                if (tipo === "Saida") somaLucros += valorNum;
-                else if (tipo === "Entrada") somaGastos += valorNum;
+                const textoLinha = normalizarTexto(linha.textContent);
+                const isDoacao = linha.getAttribute("data-doacao") === "true" || textoLinha.includes("(doacao)");
+
+                if (tipo === "Saida") {
+                    somaLucros += valorNum;
+                } else if (tipo === "Entrada" && !isDoacao) {
+                    somaGastos += valorNum;
+                }
             }
+
         });
 
         if (elTotalLucro) elTotalLucro.textContent = somaLucros.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -1052,10 +1019,58 @@ if (gridPdv) {
     const svgNsPdv = ["http://", "www.w3.org", "/2000/svg"].join("");
     const svgPdvUri = (c) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="${svgNsPdv}" viewBox="0 0 400 260" width="400" height="260">${c}</svg>`);
     const svgsPdv = {
-        "Livro": svgPdvUri(`<rect width="400" height="260" fill="#eef2f0"/><circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/><rect x="135" y="55" width="130" height="150" rx="8" fill="#163C2B"/><rect x="150" y="58" width="106" height="144" rx="5" fill="#1e4d38"/><rect x="165" y="76" width="76" height="48" rx="3" fill="none" stroke="#d4af37" stroke-width="2"/><polygon points="225,202 225,222 233,215 241,222 241,202" fill="#d4af37"/>`),
-        "Artigo Religioso": svgPdvUri(`<rect width="400" height="260" fill="#eef2f0"/><circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/><rect x="191" y="55" width="18" height="145" rx="4" fill="#163C2B"/><rect x="152" y="96" width="96" height="18" rx="4" fill="#163C2B"/><circle cx="200" cy="105" r="6" fill="#d4af37"/>`),
-        "Afins": svgPdvUri(`<rect width="400" height="260" fill="#eef2f0"/><circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/><rect x="145" y="125" width="54" height="75" rx="6" fill="#ffffff" stroke="#163C2B" stroke-width="2.5"/><path d="M172 92 C180 103 180 113 172 115 C164 113 164 103 172 92 Z" fill="#d4af37"/><rect x="212" y="88" width="46" height="112" rx="5" fill="#163C2B"/>`)
+        "Livro": svgPdvUri(`
+            <rect width="400" height="260" fill="#eef2f0"/>
+            <circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/>
+            <rect x="135" y="55" width="130" height="150" rx="8" fill="#163C2B"/>
+            <rect x="135" y="55" width="18" height="150" rx="4" fill="#0f291d"/>
+            <rect x="155" y="62" width="103" height="136" rx="4" fill="#fdfdfb"/>
+            <rect x="150" y="58" width="106" height="144" rx="5" fill="#1e4d38"/>
+            <rect x="165" y="76" width="76" height="48" rx="3" fill="none" stroke="#d4af37" stroke-width="2"/>
+            <line x1="178" y1="94" x2="228" y2="94" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="186" y1="106" x2="220" y2="106" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="225,202 225,222 233,215 241,222 241,202" fill="#d4af37"/>
+        `),
+        "Artigo Religioso": svgPdvUri(`
+            <rect width="400" height="260" fill="#eef2f0"/>
+            <circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/>
+            <path d="M200 84 C182 64 156 76 174 92 L200 92 Z" fill="none" stroke="#d4af37" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M200 84 C218 64 244 76 226 92 L200 92 Z" fill="none" stroke="#d4af37" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="136" y="92" width="128" height="24" rx="5" fill="#163C2B"/>
+            <rect x="144" y="116" width="112" height="86" rx="6" fill="#ffffff" stroke="#163C2B" stroke-width="3"/>
+            <rect x="192" y="92" width="16" height="110" fill="#d4af37"/>
+            <circle cx="200" cy="158" r="14" fill="#163C2B" stroke="#d4af37" stroke-width="2.5"/>
+            <path d="M200 150 L202 156 L208 158 L202 160 L200 166 L198 160 L192 158 L198 156 Z" fill="#d4af37"/>
+        `),
+        "Afins": svgPdvUri(`
+            <rect width="400" height="260" fill="#eef2f0"/>
+            <circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/>
+            <g transform="rotate(-26 200 84)">
+                <circle cx="200" cy="116" r="19" fill="#ffffff" stroke="#163C2B" stroke-width="3.5"/>
+                <circle cx="200" cy="116" r="6" fill="#eef2f0" stroke="#163C2B" stroke-width="2.5"/>
+                <rect x="195" y="135" width="10" height="62" rx="3" fill="#163C2B"/>
+                <rect x="205" y="166" width="14" height="8" rx="2" fill="#163C2B"/>
+                <rect x="205" y="182" width="10" height="8" rx="2" fill="#163C2B"/>
+            </g>
+            <g transform="rotate(26 200 84)">
+                <rect x="182" y="98" width="36" height="34" rx="8" fill="#d4af37" stroke="#163C2B" stroke-width="3"/>
+                <circle cx="200" cy="112" r="5" fill="#163C2B"/>
+                <rect x="195" y="132" width="10" height="60" rx="3" fill="#d4af37" stroke="#163C2B" stroke-width="2.5"/>
+                <rect x="181" y="164" width="14" height="8" rx="2" fill="#d4af37" stroke="#163C2B" stroke-width="2"/>
+                <rect x="184" y="178" width="11" height="8" rx="2" fill="#d4af37" stroke="#163C2B" stroke-width="2"/>
+            </g>
+            <g>
+                <path d="M200 94 L219 116 L200 138 L181 116 Z" fill="#163C2B" stroke="#d4af37" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="200" cy="116" r="6" fill="#d4af37"/>
+                <rect x="195" y="138" width="10" height="72" rx="3" fill="#163C2B"/>
+                <rect x="205" y="174" width="16" height="9" rx="2" fill="#d4af37"/>
+                <rect x="205" y="191" width="12" height="9" rx="2" fill="#d4af37"/>
+            </g>
+            <circle cx="200" cy="78" r="22" fill="none" stroke="#d4af37" stroke-width="5"/>
+            <circle cx="200" cy="78" r="22" fill="none" stroke="#163C2B" stroke-width="2" stroke-dasharray="10 6"/>
+        `)
     };
+
 
     function atualizarVisualCardsPdv() {
         document.querySelectorAll(".card-pdv").forEach((card) => {
@@ -1160,6 +1175,7 @@ if (gridPdv) {
     if (inputDesconto) inputDesconto.addEventListener("input", calcularTotaisPdv);
     if (inputRecebido) inputRecebido.addEventListener("input", calcularTotaisPdv);
     if (btnLimparCarrinho) btnLimparCarrinho.addEventListener("click", () => { carrinho = []; if (inputDesconto) inputDesconto.value = ""; if (inputRecebido) inputRecebido.value = ""; const cli = document.getElementById("pdv-cliente"); if (cli) cli.value = ""; renderizarCarrinho(); });
+
     if (btnFinalizarVenda && modalComprovante) {
         btnFinalizarVenda.addEventListener("click", async () => {
             if (carrinho.length === 0) return;
@@ -1228,7 +1244,7 @@ if (gridPdv) {
                 if (overlay) overlay.classList.remove("ativo");
                 modalComprovante.classList.add("ativo");
             } catch (erro) {
-                alert(erro.message);
+                mostrarModalAviso(erro.message, "Erro na venda", "erro");
             } finally {
                 btnFinalizarVenda.textContent = "Finalizar Venda";
                 btnFinalizarVenda.disabled = carrinho.length === 0;
@@ -1240,51 +1256,6 @@ if (gridPdv) {
         if (btnNovaVenda) btnNovaVenda.addEventListener("click", fecharComp);
         modalComprovante.addEventListener("click", (e) => { if (e.target === modalComprovante) fecharComp(); });
     }
-    const btnAbrirHistVendas = document.getElementById("btn-abrir-historico-vendas");
-    const modalHistVendas = document.getElementById("modal-historico-vendas");
-    const btnFecharHistVendas = document.getElementById("btn-fechar-historico-vendas");
-    const tabelaHistVendas = document.getElementById("tabela-historico-vendas");
-
-    if (btnAbrirHistVendas && modalHistVendas && tabelaHistVendas) {
-        const tbodyHistVendas = tabelaHistVendas.querySelector("tbody");
-        const inputBuscaHist = document.getElementById("input-busca-hist-vendas");
-        const botoesPagHist = document.querySelectorAll("[data-pag-hist]");
-        const inputDataHist = document.getElementById("filtro-data-hist-vendas");
-        const btnLimparDataHist = document.getElementById("btn-limpar-data-hist");
-        let pagHistAtual = "Todos", dataHistAtual = "";
-
-        const vazioHistBox = criarCaixaNaoEncontrado(() => {
-            if (inputBuscaHist) inputBuscaHist.value = "";
-            if (inputDataHist) inputDataHist.value = "";
-            if (btnLimparDataHist) btnLimparDataHist.style.display = "none";
-            pagHistAtual = "Todos"; dataHistAtual = "";
-            botoesPagHist.forEach((b) => b.classList.toggle("ativo", b.getAttribute("data-pag-hist") === "Todos"));
-            filtrarHistoricoVendas();
-        });
-        tabelaHistVendas.parentElement.insertAdjacentElement("afterend", vazioHistBox);
-
-        function filtrarHistoricoVendas() {
-            const termo = inputBuscaHist ? inputBuscaHist.value : "";
-            let visiveis = 0;
-            Array.from(tbodyHistVendas.querySelectorAll("tr")).forEach((linha) => {
-                const pag = linha.getAttribute("data-pagamento") || "";
-                const iso = linha.getAttribute("data-iso") || "";
-                const valor = parseFloat(linha.getAttribute("data-valor"));
-                const mostrar = (pagHistAtual === "Todos" || pag.includes(pagHistAtual)) && (!dataHistAtual || iso === dataHistAtual) && correspondeBusca(linha.textContent, termo, valor);
-                linha.style.display = mostrar ? "" : "none";
-                if (mostrar) visiveis++;
-            });
-            vazioHistBox.classList.toggle("ativo", visiveis === 0);
-        }
-
-        btnAbrirHistVendas.addEventListener("click", () => { filtrarHistoricoVendas(); modalHistVendas.classList.add("ativo"); });
-        if (btnFecharHistVendas) btnFecharHistVendas.addEventListener("click", () => modalHistVendas.classList.remove("ativo"));
-        modalHistVendas.addEventListener("click", (e) => { if (e.target === modalHistVendas) modalHistVendas.classList.remove("ativo"); });
-        botoesPagHist.forEach((btn) => btn.addEventListener("click", () => { botoesPagHist.forEach((b) => b.classList.remove("ativo")); btn.classList.add("ativo"); pagHistAtual = btn.getAttribute("data-pag-hist"); filtrarHistoricoVendas(); }));
-        if (inputDataHist) inputDataHist.addEventListener("change", () => { dataHistAtual = inputDataHist.value; if (btnLimparDataHist) btnLimparDataHist.style.display = dataHistAtual ? "inline-block" : "none"; filtrarHistoricoVendas(); });
-        if (btnLimparDataHist && inputDataHist) btnLimparDataHist.addEventListener("click", () => { inputDataHist.value = ""; dataHistAtual = ""; btnLimparDataHist.style.display = "none"; filtrarHistoricoVendas(); });
-        if (inputBuscaHist) inputBuscaHist.addEventListener("input", filtrarHistoricoVendas);
-    }
 
     const asideCarrinho = document.getElementById("aside-carrinho");
     const btnAbrirCarrinhoMobile = document.getElementById("btn-abrir-carrinho-mobile");
@@ -1293,6 +1264,95 @@ if (gridPdv) {
     if (btnFecharCarrinho && asideCarrinho && overlay) btnFecharCarrinho.addEventListener("click", () => { asideCarrinho.classList.remove("aberto"); overlay.classList.remove("ativo"); });
     if (overlay && asideCarrinho) overlay.addEventListener("click", () => asideCarrinho.classList.remove("aberto"));
 }
+
+// ==========================================
+// 8.1 MODAL HISTÓRICO COMPLETO DE VENDAS (vendas.html e gestao.html)
+// ==========================================
+const btnAbrirHistVendas = document.getElementById("btn-abrir-historico-vendas");
+const modalHistVendas = document.getElementById("modal-historico-vendas");
+const btnFecharHistVendas = document.getElementById("btn-fechar-historico-vendas");
+const tabelaHistVendas = document.getElementById("tabela-historico-vendas");
+
+if (btnAbrirHistVendas && modalHistVendas && tabelaHistVendas) {
+    const tbodyHistVendas = tabelaHistVendas.querySelector("tbody");
+    const inputBuscaHist = document.getElementById("input-busca-hist-vendas");
+    const botoesPagHist = document.querySelectorAll("[data-pag-hist]");
+    const inputDataHist = document.getElementById("filtro-data-hist-vendas");
+    const btnLimparDataHist = document.getElementById("btn-limpar-data-hist");
+    let pagHistAtual = "Todos", dataHistAtual = "";
+
+    const vazioHistBox = criarCaixaNaoEncontrado(() => {
+        if (inputBuscaHist) inputBuscaHist.value = "";
+        if (inputDataHist) inputDataHist.value = "";
+        if (btnLimparDataHist) btnLimparDataHist.style.display = "none";
+        pagHistAtual = "Todos";
+        dataHistAtual = "";
+        botoesPagHist.forEach((b) => b.classList.toggle("ativo", b.getAttribute("data-pag-hist") === "Todos"));
+        filtrarHistoricoVendas();
+    });
+    tabelaHistVendas.parentElement.insertAdjacentElement("afterend", vazioHistBox);
+
+    function filtrarHistoricoVendas() {
+        const termo = inputBuscaHist ? inputBuscaHist.value : "";
+        let visiveis = 0;
+        Array.from(tbodyHistVendas.querySelectorAll("tr")).forEach((linha) => {
+            const pag = linha.getAttribute("data-pagamento") || "";
+            const iso = linha.getAttribute("data-iso") || "";
+            const valor = parseFloat(linha.getAttribute("data-valor"));
+            const mostrar = (pagHistAtual === "Todos" || pag.includes(pagHistAtual)) && (!dataHistAtual || iso === dataHistAtual) && correspondeBusca(linha.textContent, termo, valor);
+            linha.style.display = mostrar ? "" : "none";
+            if (mostrar) visiveis++;
+        });
+        vazioHistBox.classList.toggle("ativo", visiveis === 0);
+    }
+
+    btnAbrirHistVendas.addEventListener("click", () => {
+        document.getElementById("aside-vendidos")?.classList.remove("aberto");
+        if (overlay) overlay.classList.remove("ativo");
+
+        filtrarHistoricoVendas();
+        modalHistVendas.classList.add("ativo");
+    });
+
+    if (btnFecharHistVendas) {
+        btnFecharHistVendas.addEventListener("click", () => modalHistVendas.classList.remove("ativo"));
+    }
+
+    modalHistVendas.addEventListener("click", (e) => {
+        if (e.target === modalHistVendas) modalHistVendas.classList.remove("ativo");
+    });
+
+    botoesPagHist.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            botoesPagHist.forEach((b) => b.classList.remove("ativo"));
+            btn.classList.add("ativo");
+            pagHistAtual = btn.getAttribute("data-pag-hist");
+            filtrarHistoricoVendas();
+        });
+    });
+
+    if (inputDataHist) {
+        inputDataHist.addEventListener("change", () => {
+            dataHistAtual = inputDataHist.value;
+            if (btnLimparDataHist) btnLimparDataHist.style.display = dataHistAtual ? "inline-block" : "none";
+            filtrarHistoricoVendas();
+        });
+    }
+
+    if (btnLimparDataHist && inputDataHist) {
+        btnLimparDataHist.addEventListener("click", () => {
+            inputDataHist.value = "";
+            dataHistAtual = "";
+            btnLimparDataHist.style.display = "none";
+            filtrarHistoricoVendas();
+        });
+    }
+
+    if (inputBuscaHist) {
+        inputBuscaHist.addEventListener("input", filtrarHistoricoVendas);
+    }
+}
+
 
 // ==========================================
 // 9. PÁGINA DE LOGIN (login.html - Mostrar Senha)
@@ -1311,6 +1371,7 @@ if (btnMostrarSenha && inputSenhaLogin) {
         btnMostrarSenha.classList.toggle("ativo", !mostrando);
     });
 }
+
 // ==========================================
 // 10. ATUALIZAR PAGINAÇÃO AO CRUZAR BREAKPOINTS
 // ==========================================
@@ -1390,6 +1451,7 @@ if (tabelaMov) {
             img.src = imgsPadraoMov[cat] || imgsPadraoMov["Livro"];
         }
     });
+
     const vazioMovBox = criarCaixaNaoEncontrado(() => {
         if (inputBuscaMov) inputBuscaMov.value = "";
         if (inputDataIniMov) inputDataIniMov.value = "";
@@ -1473,6 +1535,7 @@ if (tabelaMov) {
 
     if (inputBuscaMov) inputBuscaMov.addEventListener("input", () => atualizarTabelaMov(true));
     if (formBuscaMov) formBuscaMov.addEventListener("submit", (e) => { e.preventDefault(); atualizarTabelaMov(true); });
+
     function atualizarTabelaMov(resetarPagina = false) {
         if (resetarPagina) paginaAtualMov = 1;
 
@@ -1531,6 +1594,7 @@ if (tabelaMov) {
     }
 
     atualizarTabelaMov(true);
+
     const modalMov = document.getElementById("modal-movimentar-item");
     const btnFecharMovModal = document.getElementById("btn-fechar-mov-modal");
     const btnMovMais = document.getElementById("btn-mov-mais");
@@ -1613,6 +1677,7 @@ if (tabelaMov) {
     if (inputFiltroHistMov) {
         inputFiltroHistMov.addEventListener("input", () => renderizarHistoricoItemMov(true));
     }
+
     tbodyMov.addEventListener("click", (e) => {
         const linha = e.target.closest(".linha-movimentacao");
         if (!linha || !modalMov) return;
@@ -1628,6 +1693,13 @@ if (tabelaMov) {
         document.getElementById("mov-modal-cat").textContent = cat;
         document.getElementById("mov-modal-titulo").textContent = titulo;
         document.getElementById("mov-modal-estoque").textContent = `${estoqueAtual} un.`;
+
+        const btnAbrirZerar = document.getElementById("btn-excluir-item");
+        if (btnAbrirZerar) {
+            btnAbrirZerar.disabled = (estoqueAtual <= 0);
+            btnAbrirZerar.style.opacity = (estoqueAtual <= 0) ? "0.5" : "1";
+            btnAbrirZerar.style.cursor = (estoqueAtual <= 0) ? "not-allowed" : "pointer";
+        }
 
         if (inputFiltroHistMov) inputFiltroHistMov.value = "";
         registrosHistItemMov = rawHist
@@ -1701,7 +1773,6 @@ if (tabelaMov) {
                 const novoEstoque = dados.novo_estoque;
                 const novoRegistro = `${dados.dt_hist}|${dados.responsavel}|Adição|${dados.qtd_texto}`;
 
-                // 1. Atualiza o estoque e histórico em todas as linhas desse item
                 tbodyMov.querySelectorAll(`tr[data-item-id="${itemId}"]`).forEach((tr) => {
                     tr.setAttribute("data-estoque-atual", novoEstoque);
                     const histAntigo = tr.getAttribute("data-historico") || "";
@@ -1712,7 +1783,6 @@ if (tabelaMov) {
                 const isoHoje = new Date().toISOString().split("T")[0];
                 const dtFormatadaTabela = dados.dt_hist.replace(" ", " às ");
 
-                // 2. Cria e insere a nova linha no topo da tabela principal de Movimentações
                 const novaLinhaTabela = document.createElement("tr");
                 novaLinhaTabela.className = "linha-movimentacao";
                 novaLinhaTabela.setAttribute("data-item-id", itemId);
@@ -1744,7 +1814,13 @@ if (tabelaMov) {
                 linhaMovSelecionada = novaLinhaTabela;
                 atualizarTabelaMov(true);
 
-                // 3. Atualiza o histórico interno do modal
+                const btnAbrirZerar = document.getElementById("btn-excluir-item");
+                if (btnAbrirZerar && novoEstoque > 0) {
+                    btnAbrirZerar.disabled = false;
+                    btnAbrirZerar.style.opacity = "1";
+                    btnAbrirZerar.style.cursor = "pointer";
+                }
+
                 registrosHistItemMov.unshift({
                     dt: dados.dt_hist,
                     resp: dados.responsavel,
@@ -1757,11 +1833,13 @@ if (tabelaMov) {
                 inputQtdAcrescentar.value = 1;
 
                 if (feedbackMov) {
+                    feedbackMov.classList.remove("erro");
                     feedbackMov.textContent = `Adicionamos +${qtdAdd} un. (${origemMov}) ao estoque de "${titulo}"! (Total atual: ${novoEstoque} un.)`;
                     feedbackMov.style.display = "block";
                 }
+
             } catch (erro) {
-                alert(erro.message);
+                mostrarModalAviso(erro.message, "Erro na movimentação", "erro");
             } finally {
                 btnConfirmarMov.disabled = false;
                 btnConfirmarMov.textContent = "Confirmar Adição ao Acervo";
@@ -1769,4 +1847,222 @@ if (tabelaMov) {
         });
     }
 
+    // ==========================================
+    // 11.1 ZERAR / DAR BAIXA NO ESTOQUE (movimentacoes.html)
+    // ==========================================
+    const btnExcluirItem = document.getElementById("btn-excluir-item");
+    const modalConfirmarExclusao = document.getElementById("modal-confirmar-exclusao");
+    const nomeItemExclusao = document.getElementById("nome-item-exclusao");
+    const boxSliderExclusao = document.getElementById("box-slider-exclusao");
+    const sliderQtd = document.getElementById("slider-qtd-exclusao");
+    const valorQtdText = document.getElementById("valor-qtd-exclusao");
+    const maxQtdText = document.getElementById("max-qtd-exclusao");
+    const btnSelecionarTudo = document.getElementById("btn-selecionar-tudo");
+    const btnCancelarExclusao = document.getElementById("btn-cancelar-exclusao");
+    const btnConfirmarExclusao = document.getElementById("btn-confirmar-exclusao");
+    let estoqueAtualItem = 0;
+
+    function atualizarTextoBotaoExclusao() {
+        const qtd = parseInt(sliderQtd.value, 10);
+        valorQtdText.textContent = qtd;
+        btnConfirmarExclusao.textContent = (qtd >= estoqueAtualItem)
+            ? "Zerar estoque"
+            : `Baixar ${qtd} un. do estoque`;
+    }
+
+    if (btnExcluirItem && modalConfirmarExclusao) {
+        btnExcluirItem.addEventListener("click", () => {
+            if (!linhaMovSelecionada) return;
+            const titulo = linhaMovSelecionada.getAttribute("data-titulo") || "Item";
+            estoqueAtualItem = parseInt(linhaMovSelecionada.getAttribute("data-estoque-atual"), 10) || 0;
+
+            if (estoqueAtualItem <= 0) {
+                mostrarModalAviso("Este item já está com o estoque zerado (0 un.).", "Estoque Zerado", "aviso");
+                return;
+            }
+
+            nomeItemExclusao.textContent = `"${titulo}"`;
+
+            if (estoqueAtualItem === 1) {
+                boxSliderExclusao.style.display = "none";
+                sliderQtd.min = 1;
+                sliderQtd.max = 1;
+                sliderQtd.value = 1;
+            } else {
+                boxSliderExclusao.style.display = "flex";
+                sliderQtd.min = 1;
+                sliderQtd.max = estoqueAtualItem;
+                sliderQtd.value = 1;
+                maxQtdText.textContent = `de ${estoqueAtualItem} un.`;
+            }
+
+            atualizarTextoBotaoExclusao();
+            modalConfirmarExclusao.classList.add("ativo");
+        });
+
+        sliderQtd.addEventListener("input", atualizarTextoBotaoExclusao);
+
+        if (btnSelecionarTudo) {
+            btnSelecionarTudo.addEventListener("click", () => {
+                sliderQtd.value = estoqueAtualItem;
+                atualizarTextoBotaoExclusao();
+            });
+        }
+
+        function fecharModalExclusao() {
+            modalConfirmarExclusao.classList.remove("ativo");
+        }
+
+        if (btnCancelarExclusao) btnCancelarExclusao.addEventListener("click", fecharModalExclusao);
+        modalConfirmarExclusao.addEventListener("click", (e) => {
+            if (e.target === modalConfirmarExclusao) fecharModalExclusao();
+        });
+
+        btnConfirmarExclusao.addEventListener("click", async () => {
+            if (!linhaMovSelecionada) return;
+            const produtoId = linhaMovSelecionada.getAttribute("data-item-id");
+            const titulo = linhaMovSelecionada.getAttribute("data-titulo") || "Item";
+            const catTabela = linhaMovSelecionada.getAttribute("data-categoria") || "Livros";
+            const autorTexto = linhaMovSelecionada.querySelector(".mov-item-info span")?.textContent || "";
+            const imgSrcAtual = linhaMovSelecionada.querySelector("img")?.src || "";
+            const imgCatAtual = linhaMovSelecionada.querySelector("img")?.getAttribute("data-img-cat") || "Livro";
+            const qtdRemover = parseInt(sliderQtd.value, 10);
+            const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
+
+            const historicoStr = linhaMovSelecionada.getAttribute("data-historico") || "";
+            const possuiVendas = historicoStr.includes("|Venda|");
+            const vaiZerarTudo = (qtdRemover >= estoqueAtualItem);
+
+            if (vaiZerarTudo && !possuiVendas) {
+                const confirmou = await mostrarModalConfirmacao(
+                    `O item "${titulo}" ainda não possui nenhuma venda registrada. Ao zerar o estoque, ele será excluído definitivamente do acervo. Deseja continuar?`,
+                    "Excluir Item do Acervo?"
+                );
+                if (!confirmou) return;
+            }
+
+            btnConfirmarExclusao.disabled = true;
+            btnConfirmarExclusao.textContent = "Processando...";
+
+            try {
+                const resposta = await fetch(`/acervo/excluir/${produtoId}/`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({ quantidade: qtdRemover })
+                });
+
+                const dados = await resposta.json();
+                if (!resposta.ok || !dados.sucesso) {
+                    throw new Error(dados.erro || "Erro ao zerar ou baixar o estoque.");
+                }
+
+                                fecharModalExclusao();
+
+                // Se o item foi excluído definitivamente do banco, fecha os modais e volta para a página de Movimentações
+                if (dados.excluido_completo) {
+                    if (modalMov) modalMov.classList.remove("ativo");
+                    window.location.reload();
+                    return;
+                }
+
+                const novoEstoque = dados.novo_estoque ?? 0;
+                const zerou = (novoEstoque === 0);
+                const qtdTextoMov = zerou ? `-${qtdRemover} un. (Zerado)` : `-${qtdRemover} un. (Baixa)`;
+                const agora = new Date();
+                const dtHist = `${String(agora.getDate()).padStart(2, "0")}/${String(agora.getMonth() + 1).padStart(2, "0")}/${agora.getFullYear()} ${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
+                const respNome = linhaMovSelecionada.children[3]?.textContent.trim() || "Administrador";
+                const novoRegistro = `${dtHist}|${respNome}|Exclusão|${qtdTextoMov}`;
+
+                // 1. Atualiza o estoque e histórico nas linhas da tabela
+                tbodyMov.querySelectorAll(`tr[data-item-id="${produtoId}"]`).forEach((tr) => {
+                    tr.setAttribute("data-estoque-atual", novoEstoque);
+                    const histAntigo = tr.getAttribute("data-historico") || "";
+                    tr.setAttribute("data-historico", histAntigo ? `${novoRegistro};${histAntigo}` : novoRegistro);
+                });
+
+                // 2. Insere a nova linha de Exclusão no topo da tabela principal
+                const historicoCompletoAtual = linhaMovSelecionada.getAttribute("data-historico") || novoRegistro;
+                const isoHoje = agora.toISOString().split("T")[0];
+                const novaLinhaTabela = document.createElement("tr");
+                novaLinhaTabela.className = "linha-movimentacao";
+                novaLinhaTabela.setAttribute("data-item-id", produtoId);
+                novaLinhaTabela.setAttribute("data-titulo", titulo);
+                novaLinhaTabela.setAttribute("data-categoria", catTabela);
+                novaLinhaTabela.setAttribute("data-acao", "Exclusão");
+                novaLinhaTabela.setAttribute("data-iso", isoHoje);
+                novaLinhaTabela.setAttribute("data-estoque-atual", novoEstoque);
+                novaLinhaTabela.setAttribute("data-historico", historicoCompletoAtual);
+
+                novaLinhaTabela.innerHTML = `
+                    <td>
+                        <div class="mov-item-info">
+                            <img src="${imgSrcAtual}" alt="${titulo}" data-img-cat="${imgCatAtual}">
+                            <div>
+                                <strong>${titulo}</strong>
+                                <span>${autorTexto}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${catTabela}</td>
+                    <td>${dtHist.replace(" ", " às ")}</td>
+                    <td>${respNome}</td>
+                    <td><span class="status esgotado">Exclusão</span></td>
+                    <td><strong>${qtdTextoMov}</strong></td>
+                `;
+
+                tbodyMov.prepend(novaLinhaTabela);
+                linhaMovSelecionada = novaLinhaTabela;
+                atualizarTabelaMov(true);
+
+                // 3. Atualiza o modal de Movimentações em tempo real
+                registrosHistItemMov.unshift({
+                    dt: dtHist,
+                    resp: respNome,
+                    acao: "Exclusão",
+                    qtd: qtdTextoMov
+                });
+                renderizarHistoricoItemMov(true);
+
+                document.getElementById("mov-modal-estoque").textContent = `${novoEstoque} un.`;
+
+                if (zerou) {
+                    btnExcluirItem.disabled = true;
+                    btnExcluirItem.style.opacity = "0.5";
+                    btnExcluirItem.style.cursor = "not-allowed";
+                }
+
+                // 4. Exibe a mensagem na mesma caixa de feedback interna do modal (para baixa parcial ou zerado com vendas)
+                if (feedbackMov) {
+                    feedbackMov.classList.add("erro");
+                    if (dados.aviso) {
+                        feedbackMov.textContent = dados.aviso;
+                    } else {
+                        feedbackMov.textContent = `Baixamos -${qtdRemover} un. do estoque de "${titulo}"! (Total atual: ${novoEstoque} un.)`;
+                    }
+                    feedbackMov.style.display = "block";
+                }
+            } catch (erro) {
+                mostrarModalAviso(erro.message, "Erro ao zerar estoque", "erro");
+            } finally {
+                btnConfirmarExclusao.disabled = false;
+                atualizarTextoBotaoExclusao();
+            }
+        });
+
+
+    }
+}
+
+// ==========================================
+// 12. EXIBIR POP-UP AUTOMÁTICO SE HOUVER ERRO DE CADASTRO NO BACK-END
+// ==========================================
+const elErroCadastro = document.getElementById("erro-backend-cadastro");
+if (elErroCadastro) {
+    const msgErro = elErroCadastro.getAttribute("data-mensagem");
+    if (msgErro) {
+        mostrarModalAviso(msgErro, "Não foi possível salvar o item", "erro");
+    }
 }

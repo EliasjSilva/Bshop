@@ -176,13 +176,56 @@
                         <button type="button" class="btn-mov-mais-grande" id="btn-mov-mais" aria-label="Aumentar">+</button>
                     </div>
 
-                    <button type="button" class="btn-salvar btn-confirmar-mov" id="btn-confirmar-mov">
-                        Confirmar Adição ao Acervo
-                    </button>
+                    <div class="mov-botoes-acoes">
+                        <button type="button" class="btn-excluir" id="btn-excluir-item">
+                            Zerar / Baixar
+                        </button>
+                        <button type="button" class="btn-salvar btn-confirmar-mov" id="btn-confirmar-mov">
+                            Confirmar Adição ao Acervo
+                        </button>
+                    </div>
 
                     <div class="mov-feedback-sucesso" id="mov-feedback-sucesso" style="display: none;"></div>
                 </div>
             </div>
         </div>
     </div>
+
+
+    <!-- MODAL 3: CONFIRMAR BAIXA / ZERAR ESTOQUE -->
+<div class="modal-fundo" id="modal-confirmar-exclusao">
+    <div class="modal-caixa modal-exclusao">
+        <div class="modal-exclusao-corpo">
+            <div class="icone-alerta-exclusao">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+
+            <h3>Zerar Estoque do Item</h3>
+            <p>Selecione a quantidade que deseja baixar ou zerar do estoque de <strong id="nome-item-exclusao">"Item"</strong>:</p>
+
+            <div class="controle-qtd-exclusao" id="box-slider-exclusao">
+                <div class="qtd-visor">
+                    <span>Quantidade:</span>
+                    <strong id="valor-qtd-exclusao">1</strong>
+                </div>
+
+                <input type="range" id="slider-qtd-exclusao" min="1" max="1" value="1">
+
+                <div class="qtd-atalhos">
+                    <span id="max-qtd-exclusao">de 1 un.</span>
+                    <button type="button" class="btn-selecionar-tudo" id="btn-selecionar-tudo">Zerar tudo</button>
+                </div>
+            </div>
+
+            <div class="exclusao-acoes">
+                <button type="button" class="btn-cancelar" id="btn-cancelar-exclusao">Cancelar</button>
+                <button type="button" class="btn-confirmar-excluir" id="btn-confirmar-exclusao">Zerar estoque</button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

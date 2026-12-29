@@ -824,10 +824,24 @@ body {
     color: #fff;
 }
 
-.grid-acervo {
+.grid-acervo,
+#grid-pdv {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 260px));
+    justify-content: start;
     gap: 22px;
+}
+
+
+.tag-categoria {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: #163C2B;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 20px;
 }
 
 .card-produto {
@@ -838,6 +852,7 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     display: flex;
     flex-direction: column;
+    height: 410px; /* Altura fixa padronizada para todos os cards */
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -850,7 +865,8 @@ body {
 .card-produto-img {
     position: relative;
     width: 100%;
-    height: 190px;
+    height: 185px;
+    flex-shrink: 0;
     background-color: #eef2f0;
     overflow: hidden;
 }
@@ -876,13 +892,25 @@ body {
     padding: 16px;
     display: flex;
     flex-direction: column;
-    flex-grow: 1;
-    gap: 8px;
+    flex: 1;
+    min-height: 0;
+}
+
+.card-produto-texto-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+    word-break: break-word;
 }
 
 .card-produto-corpo h3 {
     font-size: 1.05rem;
     color: #163C2B;
+    line-height: 1.3;
 }
 
 .card-produto-autor {
@@ -894,7 +922,6 @@ body {
     font-size: 0.8rem;
     color: #555;
     line-height: 1.4;
-    flex-grow: 1;
 }
 
 .card-produto-rodape {
@@ -902,9 +929,11 @@ body {
     align-items: center;
     justify-content: space-between;
     padding-top: 12px;
-    margin-top: 6px;
+    margin-top: 10px;
     border-top: 1px solid #eee;
+    flex-shrink: 0;
 }
+
 
 .card-produto-preco {
     font-size: 1.1rem;
@@ -1761,7 +1790,7 @@ body.pagina-gestao {
 }
  .modal-balanco-corpo .tabela-container {
     flex: 1 0 auto;
-    min-height: 240px;
+    min-height: 0px;
     overflow-x: auto;
 }
 
@@ -1977,6 +2006,29 @@ body.pagina-gestao {
 .aside-vendidos .btn-fechar-menu {
     color: #163C2B;
 }
+#btn-historico-mobile {
+    display: none;
+}
+
+.btn-relogio-aside {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid #163C2B;
+    color: #163C2B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-relogio-aside:hover {
+    background-color: #163C2B;
+    color: #ffffff;
+}
+
 
 .lista-cards-vendidos {
     display: block;
@@ -2613,6 +2665,26 @@ body.pagina-pdv {
     padding: 13px 20px;
     font-size: 0.95rem;
 }
+.mov-botoes-acoes {
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.mov-botoes-acoes .btn-excluir {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.mov-botoes-acoes .btn-confirmar-mov {
+    flex: 2.2;
+    width: auto;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+}
 
 .mov-feedback-sucesso {
     width: 100%;
@@ -2624,6 +2696,12 @@ body.pagina-pdv {
     font-size: 0.86rem;
     font-weight: bold;
 }
+.mov-feedback-sucesso.erro {
+    background-color: rgba(217, 48, 37, 0.12);
+    border-color: rgba(217, 48, 37, 0.35);
+    color: #d93025;
+}
+
 
 /* * * * Página de Login (login.html + Fundo Animado) * * * */
 body.pagina-login {
@@ -3237,6 +3315,10 @@ body.pagina-login {
     .det-auditoria-grid {
         grid-template-columns: 1fr;
     }
+    .grid-acervo,
+    #grid-pdv {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 520px) {
@@ -3251,6 +3333,45 @@ body.pagina-login {
     .login-cabecalho h1 {
         font-size: 1.7rem;
     }
+}
+
+@media (max-width: 480px) {
+    .mov-botoes-acoes {
+        flex-direction: column-reverse;
+    }
+}
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   MODAL GLOBAL DE AVISOS DO SISTEMA (Substitui o alert() padrão)
+   ========================================================================== */
+#modal-aviso-sistema {
+    z-index: 1500;
+}
+
+.modal-aviso-card {
+    max-width: 410px;
+    border-top: 6px solid #d4af37;
+}
+
+.modal-aviso-card.tipo-erro {
+    border-top-color: #d93025;
+}
+
+.modal-aviso-card .icone-alerta-exclusao {
+    background-color: rgba(212, 175, 55, 0.16);
+    color: #9e6c00;
+}
+
+.modal-aviso-card.tipo-erro .icone-alerta-exclusao {
+    background-color: rgba(217, 48, 37, 0.12);
+    color: #d93025;
 }
 
 

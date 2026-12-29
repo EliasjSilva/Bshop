@@ -1,126 +1,254 @@
 {% extends 'book/base.html' %}
-
 {% block title %}Shopping - Gestão{% endblock %}
 {% block body_class %}pagina-gestao{% endblock %}
 
 {% block content %}
-    <header class="busca">
-        <button type="button" class="btn-menu-mobile" id="btn-menu" aria-label="Abrir menu">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+<header class="busca">
+    <button type="button" class="btn-menu-mobile" id="btn-menu" aria-label="Abrir menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+    </button>
+
+    {% include 'book/includes/notificacoes.html' %}
+
+    <form class="form-pesquisa" id="form-busca-gestao">
+        <input type="text" id="input-busca-gestao" placeholder="Pesquisar por item, data ou valor aproximado (ex: 60)...">
+    </form>
+
+    <div class="adicionar">
+        <button type="button" class="btn-novo btn-secundario-header" id="btn-historico-mobile" title="Últimos Vendidos" aria-label="Últimos Vendidos">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+                <line x1="8" y1="7" x2="16" y2="7"></line>
+                <line x1="8" y1="11" x2="16" y2="11"></line>
+                <line x1="8" y1="15" x2="13" y2="15"></line>
+            </svg>
         </button>
+    </div>
+</header>
 
-        {% include 'book/includes/notificacoes.html' %}
+<section class="area-dados">
+    <div class="cabecalho-boas-vindas">
+        <h2>Gestão</h2>
+        <p>Acompanhe os lucros por período e o fluxo de entradas e saídas.</p>
+    </div>
 
-        <form class="form-pesquisa" id="form-busca-gestao">
-            <input type="text" id="input-busca-gestao" placeholder="Pesquisar por item, data ou valor aproximado (ex: 60)...">
-        </form>
-
-        <div class="adicionar">
-            <button type="button" class="btn-menu-mobile" id="btn-historico-mobile" aria-label="Últimos vendidos" title="Últimos vendidos">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            </button>
+    <div class="cards-lucros">
+        <div class="card card-clicavel" id="btn-abrir-balanco" role="button" tabindex="0">
+            <div class="card-topo">
+                <span>Lucros e Gastos Totais</span>
+                <div class="card-icone">$</div>
+            </div>
+            <div class="balanco-mini">
+                <span class="balanco-lucro">+ R$ {{ lucro_total|floatformat:2 }}</span>
+                <span class="balanco-gasto">- R$ {{ gasto_total|floatformat:2 }}</span>
+            </div>
+            <span class="card-detalhe">Clique para detalhar por período &rsaquo;</span>
         </div>
-    </header>
 
+        <div class="card">
+            <div class="card-topo">
+                <span>Lucro (7 dias)</span>
+                <div class="card-icone">$</div>
+            </div>
+            <h3>R$ {{ lucro_7d|floatformat:2 }}</h3>
+            <span class="card-detalhe">Última semana</span>
+        </div>
 
-    <main class="area-dados">
-        <hgroup class="cabecalho-boas-vindas">
-            <h2>Gestão</h2>
-            <p>Acompanhe os lucros por período e o fluxo de entradas e saídas.</p>
-        </hgroup>
+        <div class="card">
+            <div class="card-topo">
+                <span>Lucro (30 dias)</span>
+                <div class="card-icone">$</div>
+            </div>
+            <h3>R$ {{ lucro_30d|floatformat:2 }}</h3>
+            <span class="card-detalhe">Último mês</span>
+        </div>
 
-        <!-- Cards de Lucros e Balanço Total -->
-        <section class="cards-lucros">
-            <article class="card card-clicavel" id="btn-abrir-balanco" role="button" tabindex="0" title="Clique para ver o balanço detalhado por período">
-                <div class="card-topo">
-                    <span>Lucros e Gastos Totais</span>
-                    <div class="card-icone">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        <div class="card">
+            <div class="card-topo">
+                <span>Lucro (60 dias)</span>
+                <div class="card-icone">$</div>
+            </div>
+            <h3>R$ {{ lucro_60d|floatformat:2 }}</h3>
+            <span class="card-detalhe">Bimestre</span>
+        </div>
+
+        <div class="card">
+            <div class="card-topo">
+                <span>Lucro (90 dias)</span>
+                <div class="card-icone">$</div>
+            </div>
+            <h3>R$ {{ lucro_90d|floatformat:2 }}</h3>
+            <span class="card-detalhe">Trimestre</span>
+        </div>
+    </div>
+
+    <div class="secao-tabela">
+        <div class="cabecalho-secao">
+            <div>
+                <h2>Entradas e Saídas</h2>
+                <p>Filtre por categoria, tipo de movimentação, data ou valor aproximado.</p>
+            </div>
+
+            <div class="filtros-gestao-grupo">
+                <div class="filtros-categoria">
+                    <button type="button" class="btn-filtro ativo" data-cat-gestao="Tudo">Tudo</button>
+                    <button type="button" class="btn-filtro" data-cat-gestao="Livros">Livros</button>
+                    <button type="button" class="btn-filtro" data-cat-gestao="Artigos">Artigos</button>
+                    <button type="button" class="btn-filtro" data-cat-gestao="Afins">Afins</button>
+                </div>
+
+                <div class="filtros-tipo">
+                    <button type="button" class="btn-filtro-tipo ativo" data-tipo-gestao="Todos">Entradas e Saídas</button>
+                    <button type="button" class="btn-filtro-tipo" data-tipo-gestao="Entrada">Entradas</button>
+                    <button type="button" class="btn-filtro-tipo" data-tipo-gestao="Saida">Saídas</button>
+                </div>
+
+                <div class="filtro-data-box">
+                    <input type="date" id="filtro-data-gestao">
+                    <button type="button" id="btn-limpar-data" style="display: none;" title="Limpar data">&times;</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabela-container">
+            <table class="tabela-acervo" id="tabela-gestao">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Item</th>
+                        <th>Categoria</th>
+                        <th>Tipo</th>
+                        <th>Qtd.</th>
+                        <th>Valor Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in fluxo_movimentacoes %}
+                    <tr data-categoria="{{ item.categoria }}"
+                        data-tipo="{{ item.tipo }}"
+                        data-iso="{{ item.data_hora|date:'Y-m-d' }}"
+                        data-valor="{{ item.valor|stringformat:'.2f' }}">
+                        <td>{{ item.data_hora|date:"d/m/Y" }}</td>
+                        <td><strong>{{ item.titulo }}</strong></td>
+                        <td>{{ item.categoria }}</td>
+                        <td>
+                            {% if item.tipo == 'Saida' %}
+                            <span class="status disponivel">Saída (Venda)</span>
+                            {% else %}
+                            <span class="status baixo">Entrada ({{ item.subtipo|default:"Reposição" }})</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.qtd }} un.</td>
+                        <td>R$ {{ item.valor|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_asides %}
+<aside class="aside-vendidos" id="aside-vendidos">
+    <div class="aside-vendidos-topo">
+        <div>
+            <h3>Últimos Vendidos</h3>
+            <span>Histórico recente (máx. 10)</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <button type="button" class="btn-relogio-aside" id="btn-abrir-historico-vendas" title="Histórico Completo de Vendas" aria-label="Histórico de Vendas">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="btn-fechar-menu" id="btn-fechar-vendidos">&times;</button>
+        </div>
+    </div>
+
+    <div class="lista-cards-vendidos" id="lista-cards-vendidos">
+        {% for vendido in ultimos_vendidos %}
+        <div class="card-vendido">
+            <div class="card-vendido-info">
+                <strong>{{ vendido.produto.titulo }}</strong>
+                <span>{{ vendido.venda.data_hora|date:"d/m/Y" }} &bull; {{ vendido.quantidade }} un.</span>
+            </div>
+            <span class="card-vendido-valor">R$ {{ vendido.subtotal|floatformat:2 }}</span>
+        </div>
+        {% empty %}
+        <p style="font-size: 0.82rem; color: #777; text-align: center; padding: 20px;">Nenhuma venda registrada ainda.</p>
+        {% endfor %}
+    </div>
+</aside>
+{% endblock %}
+{% block modals %}
+<!-- MODAL 1: BALANÇO DE LUCROS E GASTOS TOTAIS -->
+<div class="modal-fundo" id="modal-balanco">
+    <div class="modal-caixa modal-balanco-card">
+        <div class="modal-topo">
+            <div>
+                <h3>Balanço: Lucros e Gastos Totais</h3>
+                <span class="subtitulo-modal">Escolha a data inicial e final para filtrar qualquer período</span>
+            </div>
+            <button type="button" class="btn-fechar-modal" id="btn-fechar-balanco">&times;</button>
+        </div>
+
+        <div class="modal-balanco-corpo">
+            <div class="balanco-controles-topo">
+                <div class="balanco-datas-grupo">
+                    <div class="balanco-datas">
+                        <div class="campo-grupo">
+                            <label for="balanco-data-inicio">Data Inicial</label>
+                            <input type="date" id="balanco-data-inicio">
+                        </div>
+                        <div class="campo-grupo">
+                            <label for="balanco-data-fim">Data Final</label>
+                            <input type="date" id="balanco-data-fim">
+                        </div>
                     </div>
                 </div>
-                <div class="balanco-mini">
-                    <span class="balanco-lucro">+ R$ {{ lucro_total }}</span>
-                    <span class="balanco-gasto">- R$ {{ gasto_total }}</span>
-                </div>
-                <span class="card-detalhe positivo">Clique para detalhar por período &rsaquo;</span>
-            </article>
 
-            <article class="card">
-                <div class="card-topo">
-                    <span>Lucro (7 dias)</span>
-                    <div class="card-icone">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                <div class="balanco-resumo-valores">
+                    <div class="resumo-pill periodo">
+                        <span>Período selecionado</span>
+                        <strong id="texto-periodo-balanco">Todo o histórico</strong>
                     </div>
-                </div>
-                <h3>R$ {{ lucro_7d }}</h3>
-                <span class="card-detalhe positivo">Última semana</span>
-            </article>
-
-            <article class="card">
-                <div class="card-topo">
-                    <span>Lucro (30 dias)</span>
-                    <div class="card-icone">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    <div class="resumo-pill lucro">
+                        <span>Lucros (Saídas)</span>
+                        <strong id="total-lucro-periodo">R$ 0,00</strong>
                     </div>
-                </div>
-                <h3>R$ {{ lucro_30d }}</h3>
-                <span class="card-detalhe positivo">Último mês</span>
-            </article>
-
-            <article class="card">
-                <div class="card-topo">
-                    <span>Lucro (60 dias)</span>
-                    <div class="card-icone">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                    </div>
-                </div>
-                <h3>R$ {{ lucro_60d }}</h3>
-                <span class="card-detalhe positivo">Bimestre</span>
-            </article>
-
-            <article class="card">
-                <div class="card-topo">
-                    <span>Lucro (90 dias)</span>
-                    <div class="card-icone">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                    </div>
-                </div>
-                <h3>R$ {{ lucro_90d }}</h3>
-                <span class="card-detalhe positivo">Trimestre</span>
-            </article>
-        </section>
-
-        <!-- Lista de Entradas e Saídas com Filtros Combinados + Data -->
-        <section class="secao-tabela">
-            <div class="cabecalho-secao">
-                <hgroup>
-                    <h2>Entradas e Saídas</h2>
-                    <p>Filtre por categoria, tipo de movimentação, data ou valor aproximado.</p>
-                </hgroup>
-
-                <div class="filtros-gestao-grupo">
-                    <div class="filtros-categoria" id="filtros-cat-gestao">
-                        <button type="button" class="btn-filtro ativo" data-cat-gestao="Tudo">Tudo</button>
-                        <button type="button" class="btn-filtro" data-cat-gestao="Livros">Livros</button>
-                        <button type="button" class="btn-filtro" data-cat-gestao="Artigos">Artigos</button>
-                        <button type="button" class="btn-filtro" data-cat-gestao="Afins">Afins</button>
-                    </div>
-
-                    <div class="filtros-tipo" id="filtros-tipo-gestao">
-                        <button type="button" class="btn-filtro-tipo ativo" data-tipo-gestao="Todos">Entradas e Saídas</button>
-                        <button type="button" class="btn-filtro-tipo" data-tipo-gestao="Entrada">Entradas</button>
-                        <button type="button" class="btn-filtro-tipo" data-tipo-gestao="Saida">Saídas</button>
-                    </div>
-
-                    <div class="filtro-data-box">
-                        <input type="date" id="filtro-data-gestao" aria-label="Filtrar por data">
-                        <button type="button" id="btn-limpar-data" title="Limpar data" style="display: none;">&times;</button>
+                    <div class="resumo-pill gasto">
+                        <span>Gastos (Entradas)</span>
+                        <strong id="total-gasto-periodo">R$ 0,00</strong>
                     </div>
                 </div>
             </div>
 
+            <div class="balanco-filtros-barra">
+                <input type="text" id="input-busca-balanco" placeholder="Pesquisar item ou valor aproximado...">
+
+                <div class="filtros-categoria">
+                    <button type="button" class="btn-filtro ativo" data-cat-balanco="Tudo">Tudo</button>
+                    <button type="button" class="btn-filtro" data-cat-balanco="Livros">Livros</button>
+                    <button type="button" class="btn-filtro" data-cat-balanco="Artigos">Artigos</button>
+                    <button type="button" class="btn-filtro" data-cat-balanco="Afins">Afins</button>
+                </div>
+
+                <div class="filtros-tipo">
+                    <button type="button" class="btn-filtro-tipo ativo" data-tipo-balanco="Todos">Todos</button>
+                    <button type="button" class="btn-filtro-tipo" data-tipo-balanco="Saida">Lucros (Saídas)</button>
+                    <button type="button" class="btn-filtro-tipo" data-tipo-balanco="Entrada">Gastos (Entradas)</button>
+                </div>
+            </div>
+
             <div class="tabela-container">
-                <table class="tabela-acervo" id="tabela-gestao">
+                <table class="tabela-acervo" id="tabela-balanco">
                     <thead>
                         <tr>
                             <th>Data</th>
@@ -128,20 +256,24 @@
                             <th>Categoria</th>
                             <th>Tipo</th>
                             <th>Qtd.</th>
-                            <th>Valor Total</th>
+                            <th>Valor</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for item in fluxo_movimentacoes %}
-                        <tr data-categoria="{{ item.categoria }}" data-tipo="{{ item.tipo }}" data-iso="{{ item.data_hora|date:'Y-m-d' }}" data-valor="{{ item.valor|stringformat:'.2f' }}">
+                        <tr data-categoria="{{ item.categoria }}"
+                            data-tipo="{{ item.tipo }}"
+                            data-iso="{{ item.data_hora|date:'Y-m-d' }}"
+                            data-valor="{{ item.valor|stringformat:'.2f' }}"
+                            data-doacao="{% if item.is_doacao %}true{% else %}false{% endif %}">
                             <td>{{ item.data_hora|date:"d/m/Y" }}</td>
                             <td><strong>{{ item.titulo }}</strong></td>
                             <td>{{ item.categoria }}</td>
                             <td>
                                 {% if item.tipo == 'Saida' %}
-                                    <span class="status disponivel">Saída (Venda)</span>
+                                <span class="status disponivel">Lucro (Saída)</span>
                                 {% else %}
-                                    <span class="status baixo">Entrada (Reposição)</span>
+                                <span class="status baixo">Gasto (Entrada)</span>
                                 {% endif %}
                             </td>
                             <td>{{ item.qtd }} un.</td>
@@ -149,137 +281,77 @@
                         </tr>
                         {% endfor %}
                     </tbody>
-
                 </table>
-            </div>
-        </section>
-    </main>
-{% endblock %}
-
-{% block extra_asides %}
-    <!-- Aside Direito: Últimos 10 Vendidos -->
-    <aside class="aside-vendidos" id="aside-vendidos">
-        <div class="aside-vendidos-topo">
-            <div>
-                <h3>Últimos Vendidos</h3>
-                <span>Histórico recente (máx. 10)</span>
-            </div>
-            <button type="button" class="btn-fechar-menu" id="btn-fechar-vendidos" aria-label="Fechar histórico">&times;</button>
-        </div>
-
-        <div class="lista-cards-vendidos" id="lista-cards-vendidos">
-            {% for vendido in ultimos_vendidos %}
-            <article class="card-vendido">
-                <div class="card-vendido-info">
-                    <strong>{{ vendido.produto.titulo }}</strong>
-                    <span>{{ vendido.venda.data_hora|date:"d/m/Y" }} • {{ vendido.quantidade }} un.</span>
-                </div>
-                <span class="card-vendido-valor">R$ {{ vendido.subtotal|floatformat:2 }}</span>
-            </article>
-            {% empty %}
-            <p style="font-size: 0.82rem; color: #666; text-align: center; padding: 16px;">Nenhuma venda registrada ainda.</p>
-            {% endfor %}
-        </div>
-
-    </aside>
-{% endblock %}
-
-{% block modals %}
-    <!-- Modal Balanço Detalhado (Lucros e Gastos Totais) -->
-    <div class="modal-fundo" id="modal-balanco">
-        <div class="modal-caixa modal-balanco-card">
-            <div class="modal-topo">
-                <div>
-                    <h3>Balanço: Lucros e Gastos Totais</h3>
-                    <span class="subtitulo-modal">Escolha a data inicial e final para filtrar qualquer período</span>
-                </div>
-                <button type="button" class="btn-fechar-modal" id="btn-fechar-balanco" aria-label="Fechar">&times;</button>
-            </div>
-
-            <div class="modal-balanco-corpo">
-                <div class="balanco-controles-topo">
-                    <div class="balanco-datas-grupo">
-                        <div class="balanco-datas">
-                            <div class="campo-grupo">
-                                <label for="balanco-data-inicio">Data Inicial</label>
-                                <input type="date" id="balanco-data-inicio">
-                            </div>
-                            <div class="campo-grupo">
-                                <label for="balanco-data-fim">Data Final</label>
-                                <input type="date" id="balanco-data-fim">
-                            </div>
-                        </div>
-
-                        <div class="resumo-pill periodo">
-                            <span>Período selecionado</span>
-                            <strong id="texto-periodo-balanco">Todo o histórico</strong>
-                        </div>
-                    </div>
-
-                    <div class="balanco-resumo-valores">
-                        <div class="resumo-pill lucro">
-                            <span>Lucros (Saídas)</span>
-                            <strong id="total-lucro-periodo">R$ 0,00</strong>
-                        </div>
-                        <div class="resumo-pill gasto">
-                            <span>Gastos (Entradas)</span>
-                            <strong id="total-gasto-periodo">R$ 0,00</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="balanco-filtros-barra">
-                    <input type="text" id="input-busca-balanco" placeholder="Pesquisar item ou valor aproximado...">
-
-                    <div class="filtros-categoria" id="filtros-cat-balanco">
-                        <button type="button" class="btn-filtro ativo" data-cat-balanco="Tudo">Tudo</button>
-                        <button type="button" class="btn-filtro" data-cat-balanco="Livros">Livros</button>
-                        <button type="button" class="btn-filtro" data-cat-balanco="Artigos">Artigos</button>
-                        <button type="button" class="btn-filtro" data-cat-balanco="Afins">Afins</button>
-                    </div>
-
-                    <div class="filtros-tipo" id="filtros-tipo-balanco">
-                        <button type="button" class="btn-filtro-tipo ativo" data-tipo-balanco="Todos">Todos</button>
-                        <button type="button" class="btn-filtro-tipo" data-tipo-balanco="Saida">Lucros (Saídas)</button>
-                        <button type="button" class="btn-filtro-tipo" data-tipo-balanco="Entrada">Gastos (Entradas)</button>
-                    </div>
-                </div>
-
-                <div class="tabela-container">
-                    <table class="tabela-acervo" id="tabela-balanco">
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Item</th>
-                                <th>Categoria</th>
-                                <th>Tipo</th>
-                                <th>Qtd.</th>
-                                <th>Valor</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in fluxo_movimentacoes %}
-                            <tr data-categoria="{{ item.categoria }}" data-tipo="{{ item.tipo }}" data-iso="{{ item.data_hora|date:'Y-m-d' }}" data-valor="{{ item.valor|stringformat:'.2f' }}">
-                                <td>{{ item.data_hora|date:"d/m/Y" }}</td>
-                                <td><strong>{{ item.titulo }}</strong></td>
-                                <td>{{ item.categoria }}</td>
-                                <td>
-                                    {% if item.tipo == 'Saida' %}
-                                        <span class="status disponivel">Lucro (Saída)</span>
-                                    {% else %}
-                                        <span class="status esgotado">Gasto (Entrada)</span>
-                                    {% endif %}
-                                </td>
-                                <td>{{ item.qtd }} un.</td>
-                                <td>R$ {{ item.valor|floatformat:2 }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-
-                    </table>
-                </div>
             </div>
         </div>
     </div>
-{% endblock %}
+</div>
 
+<!-- MODAL 2: HISTÓRICO COMPLETO DE VENDAS (Acionado pelo relógio em Últimos Vendidos) -->
+<div class="modal-fundo" id="modal-historico-vendas">
+    <div class="modal-caixa modal-balanco-card">
+        <div class="modal-topo">
+            <div>
+                <h3>Histórico Completo de Vendas</h3>
+                <span class="subtitulo-modal">Consulte todas as vendas realizadas por cliente, pagamento ou data</span>
+            </div>
+            <button type="button" class="btn-fechar-modal" id="btn-fechar-historico-vendas">&times;</button>
+        </div>
+
+        <div class="modal-balanco-corpo">
+            <div class="balanco-filtros-barra">
+                <input type="text" id="input-busca-hist-vendas" placeholder="Pesquisar por item, cliente, vendedor ou valor...">
+
+                <div class="filtros-tipo">
+                    <button type="button" class="btn-filtro-tipo ativo" data-pag-hist="Todos">Todos</button>
+                    <button type="button" class="btn-filtro-tipo" data-pag-hist="Pix">Pix</button>
+                    <button type="button" class="btn-filtro-tipo" data-pag-hist="Dinheiro">Dinheiro</button>
+                    <button type="button" class="btn-filtro-tipo" data-pag-hist="Cartão">Cartão</button>
+                </div>
+
+                <div class="filtro-data-box">
+                    <input type="date" id="filtro-data-hist-vendas">
+                    <button type="button" id="btn-limpar-data-hist" style="display: none;" title="Limpar data">&times;</button>
+                </div>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela-acervo" id="tabela-historico-vendas">
+                    <thead>
+                        <tr>
+                            <th>Data / Hora</th>
+                            <th>Itens Vendidos</th>
+                            <th>Cliente</th>
+                            <th>Pagamento</th>
+                            <th>Desconto</th>
+                            <th>Total</th>
+                            <th>Vendedor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in historico_vendas %}
+                        <tr data-pagamento="{{ v.forma_pagamento }}"
+                            data-iso="{{ v.data_hora|date:'Y-m-d' }}"
+                            data-valor="{{ v.valor_total|stringformat:'.2f' }}">
+                            <td>{{ v.data_hora|date:"d/m/Y \à\s H:i" }}</td>
+                            <td>
+                                <strong>
+                                    {% for item in v.itens.all %}
+                                        {{ item.quantidade }}x {{ item.produto.titulo }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </strong>
+                            </td>
+                            <td>{{ v.cliente }}</td>
+                            <td><span class="status disponivel">{{ v.forma_pagamento }}</span></td>
+                            <td>R$ {{ v.desconto|floatformat:2 }}</td>
+                            <td><strong>R$ {{ v.valor_total|floatformat:2 }}</strong></td>
+                            <td>{{ v.vendedor.username|default:"Meu nome" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
