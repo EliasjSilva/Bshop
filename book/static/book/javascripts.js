@@ -573,7 +573,14 @@ if (gridAcervo) {
         todosCards.forEach((card) => (card.style.display = "none"));
         cardsFiltrados.slice(inicio, fim).forEach((card) => (card.style.display = "flex"));
 
-        vazioAcervoBox.classList.toggle("ativo", cardsFiltrados.length === 0);
+        const avisoVazioInicial = gridAcervo.querySelector(".aviso-acervo-vazio");
+        const temFiltroAtivo = Boolean(termo || categoriaAtual !== "Todos" || statusAcervoAtual !== "Todos");
+
+        if (avisoVazioInicial) {
+            avisoVazioInicial.style.display = (todosCards.length === 0 && !temFiltroAtivo) ? "block" : "none";
+        }
+        vazioAcervoBox.classList.toggle("ativo", cardsFiltrados.length === 0 && (todosCards.length > 0 || temFiltroAtivo));
+
 
         renderizarControlesPaginacao(
             paginacaoAcervoContainer,

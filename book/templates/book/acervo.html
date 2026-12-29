@@ -85,7 +85,9 @@
     </article>
     {% endwith %}
     {% empty %}
-    <p>Nenhum item cadastrado no acervo ainda. Clique em <strong>+ Adicionar Conteúdo</strong> para começar.</p>
+        <p class="aviso-acervo-vazio" style="grid-column: 1 / -1; color: #555; padding: 10px 0;">
+            Nenhum item cadastrado no acervo ainda. Clique em <strong>+ Adicionar Conteúdo</strong> para começar.
+        </p>
     {% endfor %}
 </section>
 {% endblock %}
