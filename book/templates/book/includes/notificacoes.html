@@ -9,7 +9,9 @@
     <div class="dropdown-notificacoes" id="dropdown-notificacoes">
         <div class="dropdown-topo">
             <h4>Notificações</h4>
+            {% if notif_tem_alerta or notif_ultima_venda %}
             <button type="button" id="btn-limpar-notif">Marcar como lidas</button>
+            {% endif %}
         </div>
         <ul class="lista-notificacoes" id="lista-notificacoes">
             {% for prod in notif_esgotados %}
@@ -31,7 +33,7 @@
             {% if notif_ultima_venda %}
             <li>
                 <strong>Última venda concluída</strong>
-                <p>Venda #{{ notif_ultima_venda.id }} (R$ {{ notif_ultima_venda.valor_total }}) via {{ notif_ultima_venda.forma_pagamento }}.</p>
+                <p>Venda de R$ {{ notif_ultima_venda.valor_total|floatformat:2 }} via {{ notif_ultima_venda.forma_pagamento }}.</p>
                 <span>{{ notif_ultima_venda.data_hora|date:"d/m/Y \à\s H:i" }}</span>
             </li>
             {% endif %}

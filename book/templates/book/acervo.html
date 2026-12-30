@@ -46,49 +46,51 @@
         </div>
     </div>
 
-<section class="grid-acervo" id="grid-acervo">
-    {% for item in produtos_detalhados %}
-    {% with p=item.obj %}
-    <article class="card-produto"
-             data-id="{{ p.id }}"
-             data-categoria="{{ p.categoria }}"
-             data-origem="{{ p.origem }}"
-             data-preco="{{ p.preco }}"
-             data-obs="{{ p.observacoes|default:p.descricao }}"
-             data-data="{{ p.criado_em|date:'d/m/Y \à\s H:i' }}"
-             data-usuario="{{ p.criado_por.username|default:'Meu nome' }}"
-             data-ultima-edicao="{{ p.atualizado_em|date:'d/m/Y \à\s H:i' }}"
-             data-editado-por="{{ p.atualizado_por.username|default:'Meu nome' }}"
-             data-venda-1d="{{ item.venda_1d }}"
-             data-venda-7d="{{ item.venda_7d }}"
-             data-venda-30d="{{ item.venda_30d }}"
-             data-total-entrou="{{ item.total_entrou }}"
-             data-total-saiu="{{ item.total_saiu }}"
-             data-lucro="{{ item.lucro }}">
-        <div class="card-produto-img">
-            <img src="{% if p.imagem %}{{ p.imagem.url }}{% endif %}" alt="{{ p.titulo }}">
-            <span class="tag-categoria">{{ p.categoria }}</span>
-        </div>
-
-        <div class="card-produto-corpo">
-            <div class="card-produto-texto-scroll">
-                <h3>{{ p.titulo }}</h3>
-                <p class="card-produto-autor">{{ p.autor }}</p>
-                <p class="card-produto-desc">{{ p.descricao }}</p>
+    <section class="grid-acervo" id="grid-acervo">
+        {% for item in produtos_detalhados %}
+        {% with p=item.obj %}
+        <article class="card-produto"
+                 data-id="{{ p.id }}"
+                 data-categoria="{{ p.categoria }}"
+                 data-origem="{{ p.origem }}"
+                 data-preco="{{ p.preco }}"
+                 data-obs="{{ p.observacoes|default:p.descricao }}"
+                 data-data="{{ p.criado_em|date:'d/m/Y \à\s H:i' }}"
+                 data-usuario="{{ p.criado_por.username|default:'Meu nome' }}"
+                 data-ultima-edicao="{{ p.atualizado_em|date:'d/m/Y \à\s H:i' }}"
+                 data-editado-por="{{ p.atualizado_por.username|default:'Meu nome' }}"
+                 data-venda-1d="{{ item.venda_1d }}"
+                 data-venda-7d="{{ item.venda_7d }}"
+                 data-venda-30d="{{ item.venda_30d }}"
+                 data-total-entrou="{{ item.total_entrou }}"
+                 data-total-saiu="{{ item.total_saiu }}"
+                 data-lucro="{{ item.lucro }}"
+                 data-historico="{% for h in p.movimentacoes.all %}{{ h.data_hora|date:'d/m/Y H:i' }}|{{ h.responsavel.username|default:'Meu nome' }}|{{ h.acao }}|{{ h.quantidade_texto }}{% if not forloop.last %};{% endif %}{% endfor %}">
+            <div class="card-produto-img">
+                <img src="{% if p.imagem %}{{ p.imagem.url }}{% endif %}" alt="{{ p.titulo }}">
+                <span class="tag-categoria">{{ p.categoria }}</span>
             </div>
 
-            <div class="card-produto-rodape">
-                <span class="card-produto-preco">R$ {{ p.preco }}</span>
-                <span class="status {{ p.status_estoque.1 }}">{{ p.estoque }} un.</span>
+            <div class="card-produto-corpo">
+                <div class="card-produto-texto-scroll">
+                    <h3>{{ p.titulo }}</h3>
+                    <p class="card-produto-autor">{{ p.autor }}</p>
+                    <p class="card-produto-desc">{{ p.descricao }}</p>
+                </div>
+
+                <div class="card-produto-rodape">
+                    <span class="card-produto-preco">R$ {{ p.preco }}</span>
+                    <span class="status {{ p.status_estoque.1 }}">{{ p.estoque }} un.</span>
+                </div>
             </div>
-        </div>
-    </article>
-    {% endwith %}
-    {% empty %}
-        <p class="aviso-acervo-vazio" style="grid-column: 1 / -1; color: #555; padding: 10px 0;">
-            Nenhum item cadastrado no acervo ainda. Clique em <strong>+ Adicionar Conteúdo</strong> para começar.
-        </p>
-    {% endfor %}
+        </article>
+        {% endwith %}
+        {% empty %}
+            <p class="aviso-acervo-vazio" style="grid-column: 1 / -1; color: #555; padding: 10px 0;">
+                Nenhum item cadastrado no acervo ainda. Clique em <strong>+ Adicionar Conteúdo</strong> para começar.
+            </p>
+        {% endfor %}
+    </section>
 </section>
 {% endblock %}
 {% block modals %}
@@ -166,11 +168,13 @@
 
                 <div class="det-acoes">
                     <button type="button" class="btn-editar" id="btn-editar-item">Editar Artigo</button>
+                    <button type="button" class="btn-movimentar-acervo" id="btn-movimentar-item">Movimentar</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 <!-- MODAL 2: ADICIONAR / EDITAR ARTIGO -->
 <div class="modal-fundo" id="modal-adicionar">
     <div class="modal-caixa">
@@ -187,7 +191,7 @@
 
             <div class="campo-grupo">
                 <label for="item-titulo">Título / Nome do Artigo</label>
-                <input type="text" name="titulo" id="item-titulo" required placeholder="Ex: Contos Clássicos" maxlength="150">
+                <input type="text" name="titulo" id="item-titulo" required placeholder="Ex: Contos Clássicos" maxlength="200">
             </div>
 
             <div class="campo-duplo">
@@ -250,6 +254,126 @@
                 <button type="submit" class="btn-salvar">Salvar no Acervo</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- MODAL 3: MOVIMENTAR ITEM NO ACERVO -->
+<div class="modal-fundo" id="modal-movimentar-item">
+    <div class="modal-caixa modal-hist-mov-card">
+        <div class="modal-topo">
+            <div>
+                <h3>Movimentar Item no Acervo</h3>
+                <span class="subtitulo-modal">Histórico de adições/edições e reposição de estoque</span>
+            </div>
+            <button type="button" class="btn-fechar-modal" id="btn-fechar-mov-modal" aria-label="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-mov-corpo">
+            <div class="mov-modal-produto-topo">
+                <div class="mov-modal-produto">
+                    <img id="mov-modal-img" src="" alt="Imagem do item">
+                    <div class="mov-modal-produto-texto">
+                        <span class="status disponivel" id="mov-modal-cat">Livros</span>
+                        <h4 id="mov-modal-titulo">Título do Item</h4>
+                    </div>
+                </div>
+
+                <div class="mov-detalhe-box mov-estoque-pill">
+                    <span>Estoque Atual (Acervo)</span>
+                    <strong id="mov-modal-estoque">0 un.</strong>
+                </div>
+            </div>
+
+            <div class="det-historico-box">
+                <div class="det-historico-topo">
+                    <strong>Histórico de Adições e Edições</strong>
+                    <input type="text" id="input-filtro-hist-mov" placeholder="Filtrar por data, usuário ou ação...">
+                </div>
+
+                <div class="tabela-container">
+                    <table class="tabela-mini-historico">
+                        <thead>
+                            <tr>
+                                <th>Data / Hora</th>
+                                <th>Responsável</th>
+                                <th>Ação</th>
+                                <th>Qtd.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-historico-item-mov"></tbody>
+                    </table>
+                </div>
+
+                <div class="paginacao-mini-historico" id="paginacao-hist-item-mov"></div>
+            </div>
+
+            <div class="mov-adicionar-box">
+                {% csrf_token %}
+                <label for="mov-qtd-acrescentar">Quantidade para acrescentar ao Acervo:</label>
+
+                <div class="campo-grupo" style="max-width: 260px;">
+                    <label for="mov-origem">Origem da Reposição:</label>
+                    <select id="mov-origem">
+                        <option value="Compra">Compra (gera gasto)</option>
+                        <option value="Doação">Doação (custo zero)</option>
+                    </select>
+                </div>
+
+                <div class="mov-controle-grande">
+                    <button type="button" class="btn-mov-menos" id="btn-mov-menos" aria-label="Diminuir">&minus;</button>
+                    <input type="number" id="mov-qtd-acrescentar" value="1" min="1">
+                    <button type="button" class="btn-mov-mais-grande" id="btn-mov-mais" aria-label="Aumentar">+</button>
+                </div>
+
+                <div class="mov-botoes-acoes">
+                    <button type="button" class="btn-excluir" id="btn-excluir-item">
+                        Zerar / Baixar
+                    </button>
+                    <button type="button" class="btn-salvar btn-confirmar-mov" id="btn-confirmar-mov">
+                        Confirmar Adição ao Acervo
+                    </button>
+                </div>
+
+                <div class="mov-feedback-sucesso" id="mov-feedback-sucesso" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 4: CONFIRMAR BAIXA / ZERAR ESTOQUE -->
+<div class="modal-fundo" id="modal-confirmar-exclusao">
+    <div class="modal-caixa modal-exclusao">
+        <div class="modal-exclusao-corpo">
+            <div class="icone-alerta-exclusao">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+
+            <h3>Zerar Estoque do Item</h3>
+            <p>Selecione a quantidade que deseja baixar ou zerar do estoque de <strong id="nome-item-exclusao">"Item"</strong>:</p>
+
+            <div class="controle-qtd-exclusao" id="box-slider-exclusao">
+                <div class="qtd-visor">
+                    <span>Quantidade:</span>
+                    <strong id="valor-qtd-exclusao">1</strong>
+                </div>
+
+                <input type="range" id="slider-qtd-exclusao" min="1" max="1" value="1">
+
+                <div class="qtd-atalhos">
+                    <span id="max-qtd-exclusao">de 1 un.</span>
+                    <button type="button" class="btn-selecionar-tudo" id="btn-selecionar-tudo">Zerar tudo</button>
+                </div>
+            </div>
+
+            <div class="exclusao-acoes">
+                <button type="button" class="btn-cancelar" id="btn-cancelar-exclusao">Cancelar</button>
+                <button type="button" class="btn-confirmar-excluir" id="btn-confirmar-exclusao">Zerar estoque</button>
+            </div>
+        </div>
     </div>
 </div>
 

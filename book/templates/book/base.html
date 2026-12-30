@@ -5,11 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Shopping{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'book/styles.css' %}">
   <link rel="icon" type="image/png" href="{% static 'book/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'book/styles.css' %}?v=3">
-
-
+  <link rel="stylesheet" href="{% static 'book/styles.css' %}?v=4">
 </head>
 <body class="{% block body_class %}{% endblock %}">
 
@@ -82,14 +79,11 @@
                 </div>
             </div>
         </footer>
-
     </aside>
-
     <!-- Área Principal -->
     <div class="conteudo-principal">
 
-        <!-- Fundo Animado Carregado Diretamente via CSS -->
-                <!-- Fundo Animado Caindo Diretamente via CSS -->
+        <!-- Fundo Animado Caindo Diretamente via CSS -->
         <div class="area-fundo-animado" aria-hidden="true">
             <span class="forma-flutuante f1">
                 <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
@@ -165,6 +159,6 @@
         {% endfor %}
     {% endif %}
 
-    <script src="{% static 'book/javascripts.js' %}"></script>
+    <script src="{% static 'book/javascripts.js' %}?v=4"></script>
 </body>
 </html>

@@ -56,16 +56,17 @@
             </div>
             <div class="tabela-container">
                 <table class="tabela-acervo" id="tabela-movimentacoes">
-                    <thead>
-                        <tr>
-                            <th>Item</th>
-                            <th>Categoria</th>
-                            <th>Data / Hora</th>
-                            <th>Responsável</th>
-                            <th>Ação</th>
-                            <th>Qtd.</th>
-                        </tr>
-                    </thead>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Categoria</th>
+                        <th>Data / Hora</th>
+                        <th>Responsável</th>
+                        <th>Ação</th>
+                        <th>Qtd.</th>
+                        <th>Alterações</th>
+                    </tr>
+                </thead>
                     <tbody>
                         {% for mov in movimentacoes %}
                         <tr class="linha-movimentacao"
@@ -100,6 +101,17 @@
                                 {% endif %}
                             </td>
                             <td><strong>{{ mov.quantidade_texto }}</strong></td>
+                            <td>
+                                {% if mov.acao == 'Edição' %}
+                                    {% if mov.detalhes == 'Não houve alteração' or not mov.detalhes %}
+                                        <span style="color: #888; font-style: italic;">Não houve alteração</span>
+                                    {% else %}
+                                        <span style="color: #163C2B; font-weight: bold;">{{ mov.detalhes }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span style="color: #888;">—</span>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>

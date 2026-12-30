@@ -143,7 +143,14 @@
                             {% endif %}
                         </td>
                         <td>{{ item.qtd }} un.</td>
-                        <td>R$ {{ item.valor|floatformat:2 }}</td>
+                        <td>
+                            {% if item.preco_alterado %}
+                                <del style="color: #888; font-size: 0.78rem; margin-right: 4px;">R$ {{ item.valor|floatformat:2 }}</del>
+                                <!-- <strong>R$ {{ item.valor_atual_ref|floatformat:2 }}</strong> -->
+                            {% else %}
+                                R$ {{ item.valor|floatformat:2 }}
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -174,12 +181,23 @@
 
     <div class="lista-cards-vendidos" id="lista-cards-vendidos">
         {% for vendido in ultimos_vendidos %}
-        <div class="card-vendido">
+        <div class="card-vendido"
+             style="cursor: pointer;"
+             data-id="{{ vendido.id }}"
+             data-data="{{ vendido.data_hora|date:'d/m/Y \à\s H:i' }}"
+             data-cliente="{{ vendido.cliente }}"
+             data-pagamento="{{ vendido.pagamento }}"
+             data-desconto="{{ vendido.desconto|floatformat:2 }}"
+             data-recebido="{% if vendido.valor_recebido %}{{ vendido.valor_recebido|floatformat:2 }}{% endif %}"
+             data-troco="{% if vendido.troco is not None %}{{ vendido.troco|floatformat:2 }}{% endif %}"
+             data-total="{{ vendido.valor_pago|floatformat:2 }}"
+             data-vendedor="{{ vendido.vendedor }}"
+             data-itens="{{ vendido.itens_str }}">
             <div class="card-vendido-info">
-                <strong>{{ vendido.produto.titulo }}</strong>
-                <span>{{ vendido.venda.data_hora|date:"d/m/Y" }} &bull; {{ vendido.quantidade }} un.</span>
+                <strong>{{ vendido.titulo }}</strong>
+                <span>{{ vendido.data_hora|date:"d/m/Y" }} &bull; {{ vendido.quantidade }} un.</span>
             </div>
-            <span class="card-vendido-valor">R$ {{ vendido.subtotal|floatformat:2 }}</span>
+            <span class="card-vendido-valor">R$ {{ vendido.valor_pago|floatformat:2 }}</span>
         </div>
         {% empty %}
         <p style="font-size: 0.82rem; color: #777; text-align: center; padding: 20px;">Nenhuma venda registrada ainda.</p>
@@ -273,11 +291,24 @@
                                 {% if item.tipo == 'Saida' %}
                                 <span class="status disponivel">Lucro (Saída)</span>
                                 {% else %}
-                                <span class="status baixo">Gasto (Entrada)</span>
+                                    {% if item.tipo == 'Saida' %}
+                                    <span class="status disponivel">Lucro (Saída)</span>
+                                    {% elif item.is_doacao %}
+                                    <span class="status edicao-preto">Doação (Entrada)</span>
+                                    {% else %}
+                                    <span class="status baixo">Gasto (Entrada)</span>
+                                    {% endif %}
                                 {% endif %}
                             </td>
                             <td>{{ item.qtd }} un.</td>
-                            <td>R$ {{ item.valor|floatformat:2 }}</td>
+                            <td>
+                                {% if item.preco_alterado %}
+                                    <del style="color: #888; font-size: 0.78rem; margin-right: 4px;">R$ {{ item.valor|floatformat:2 }}</del>
+                                    <!-- <strong>R$ {{ item.valor_atual_ref|floatformat:2 }}</strong> -->
+                                {% else %}
+                                    R$ {{ item.valor|floatformat:2 }}
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -300,7 +331,7 @@
 
         <div class="modal-balanco-corpo">
             <div class="balanco-filtros-barra">
-                <input type="text" id="input-busca-hist-vendas" placeholder="Pesquisar por item, cliente, vendedor ou valor...">
+                <input type="text" id="input-busca-hist-vendas" placeholder="Pesquisar por item, cliente ou valor...">
 
                 <div class="filtros-tipo">
                     <button type="button" class="btn-filtro-tipo ativo" data-pag-hist="Todos">Todos</button>
@@ -316,42 +347,72 @@
             </div>
 
             <div class="tabela-container">
-                <table class="tabela-acervo" id="tabela-historico-vendas">
-                    <thead>
-                        <tr>
-                            <th>Data / Hora</th>
-                            <th>Itens Vendidos</th>
-                            <th>Cliente</th>
-                            <th>Pagamento</th>
-                            <th>Desconto</th>
-                            <th>Total</th>
-                            <th>Vendedor</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for v in historico_vendas %}
-                        <tr data-pagamento="{{ v.forma_pagamento }}"
-                            data-iso="{{ v.data_hora|date:'Y-m-d' }}"
-                            data-valor="{{ v.valor_total|stringformat:'.2f' }}">
-                            <td>{{ v.data_hora|date:"d/m/Y \à\s H:i" }}</td>
-                            <td>
-                                <strong>
-                                    {% for item in v.itens.all %}
-                                        {{ item.quantidade }}x {{ item.produto.titulo }}{% if not forloop.last %}, {% endif %}
-                                    {% endfor %}
-                                </strong>
-                            </td>
-                            <td>{{ v.cliente }}</td>
-                            <td><span class="status disponivel">{{ v.forma_pagamento }}</span></td>
-                            <td>R$ {{ v.desconto|floatformat:2 }}</td>
-                            <td><strong>R$ {{ v.valor_total|floatformat:2 }}</strong></td>
-                            <td>{{ v.vendedor.username|default:"Meu nome" }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <table class="tabela-acervo" id="tabela-historico-vendas">
+                <thead>
+                    <tr>
+                        <th>Itens Vendidos</th>
+                        <th>Cliente / CPF</th>
+                        <th>Pagamento</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in historico_vendas %}
+                    <tr class="linha-venda-hist"
+                        style="cursor: pointer;"
+                        data-id="{{ v.id }}"
+                        data-data="{{ v.data_hora|date:'d/m/Y \à\s H:i' }}"
+                        data-cliente="{{ v.cliente }}"
+                        data-pagamento="{{ v.forma_pagamento }}"
+                        data-desconto="{{ v.desconto|floatformat:2 }}"
+                        data-recebido="{% if v.valor_recebido %}{{ v.valor_recebido|floatformat:2 }}{% endif %}"
+                        data-troco="{% if v.troco is not None %}{{ v.troco|floatformat:2 }}{% endif %}"
+                        data-total="{{ v.valor_total|floatformat:2 }}"
+                        data-vendedor="{{ v.vendedor.username|default:'Meu nome' }}"
+                        data-iso="{{ v.data_hora|date:'Y-m-d' }}"
+                        data-valor="{{ v.valor_total|stringformat:'.2f' }}"
+                        data-itens="{% for it in v.itens.all %}{{ it.quantidade }}x {{ it.produto.titulo }}|{{ it.subtotal|floatformat:2 }}{% if not forloop.last %};{% endif %}{% endfor %}">
+                        <td>
+                            <strong>
+                                {% for it in v.itens.all %}{{ it.quantidade }}x {{ it.produto.titulo }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </strong>
+                        </td>
+                        <td>{{ v.cliente }}</td>
+                        <td><span class="status {% if v.forma_pagamento == 'Dinheiro' %}baixo{% else %}disponivel{% endif %}">{{ v.forma_pagamento }}</span></td>
+                        <td><strong>R$ {{ v.valor_total|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
             </div>
         </div>
     </div>
 </div>
+
+
+<!-- MODAL 3: DETALHES DA VENDA SELECIONADA -->
+<div class="modal-fundo" id="modal-detalhes-venda" style="z-index: 1350;">
+    <div class="modal-caixa modal-comprovante-card">
+        <div class="modal-topo">
+            <h3 id="det-venda-titulo">Detalhes da Venda</h3>
+            <button type="button" class="btn-fechar-modal" id="btn-fechar-det-venda" aria-label="Fechar">&times;</button>
+        </div>
+
+        <div class="comprovante-corpo">
+            <div class="icone-sucesso-venda">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <p class="comprovante-data" id="det-venda-data">--/--/----</p>
+
+            <div class="comprovante-lista" id="det-venda-lista-itens"></div>
+
+            <div class="comprovante-resumo" id="det-venda-resumo"></div>
+
+            <div class="modal-acoes" style="width: 100%;">
+                <button type="button" class="btn-salvar" id="btn-ok-det-venda" style="width: 100%;">Fechar Detalhes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}

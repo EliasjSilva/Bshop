@@ -5,9 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shopping - Acesso ao Sistema</title>
-  <link rel="stylesheet" href="{% static 'book/styles.css' %}">
-    <link rel="icon" type="image/png" href="{% static 'book/favicon.png' %}">
-
+  <link rel="stylesheet" href="{% static 'book/styles.css' %}?v=4">
+  <link rel="icon" type="image/png" href="{% static 'book/favicon.png' %}">
 </head>
 <body class="pagina-login">
 
@@ -45,11 +44,14 @@
                 <p>Livros, artigos religiosos e afins.</p>
             </div>
 
-            <form id="form-login" class="login-form" method="post" novalidate>
+            <form id="form-login" class="login-form" method="post">
                 {% csrf_token %}
-                <div class="login-alerta" id="login-alerta" style="display: none;">
-                    Usuário ou senha inválidos. Tente novamente.
+
+                {% if erro %}
+                <div class="login-alerta" id="login-alerta">
+                    {{ erro }}
                 </div>
+                {% endif %}
 
                 <div class="campo-grupo">
                     <label for="login-usuario">Nome de Usuário</label>
@@ -77,21 +79,11 @@
             </form>
 
             <footer class="login-rodape">
-                {% if erro %}
-                <div class="login-alerta" id="login-alerta" style="display: block;">
-                    {{ erro }}
-                </div>
-                {% else %}
-                <div class="login-alerta" id="login-alerta" style="display: none;">
-                    Usuário ou senha inválidos. Tente novamente.
-                </div>
-                {% endif %}
                 <span>Acesso restrito à equipe autorizada</span>
-
             </footer>
         </section>
     </main>
 
-    <script src="{% static 'book/javascripts.js' %}"></script>
+    <script src="{% static 'book/javascripts.js' %}?v=4"></script>
 </body>
 </html>

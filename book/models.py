@@ -60,6 +60,8 @@ class Movimentacao(models.Model):
     responsavel = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     acao = models.CharField(max_length=20, choices=TIPOS_ACAO)
     quantidade_texto = models.CharField(max_length=50, default='+0 un.')
+    valor_unitario = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    detalhes = models.CharField(max_length=255, blank=True, default='')
     data_hora = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -86,6 +88,8 @@ class Venda(models.Model):
     cliente = models.CharField(max_length=150, blank=True, default='Não informado')
     forma_pagamento = models.CharField(max_length=30, choices=FORMAS_PAGAMENTO, default='Pix')
     desconto = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    valor_recebido = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    troco = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     valor_total = models.DecimalField(max_digits=10, decimal_places=2)
     vendedor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     data_hora = models.DateTimeField(auto_now_add=True)

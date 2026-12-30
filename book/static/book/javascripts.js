@@ -21,8 +21,15 @@ function fecharMenu() {
 if (btnFecharMenu) btnFecharMenu.addEventListener("click", fecharMenu);
 if (overlay) overlay.addEventListener("click", fecharMenu);
 // ==========================================
-// AUXILIAR GLOBAL: MODAL DE AVISO / ALERTA
+// AUXILIARES GLOBAIS: DATA LOCAL E MODAIS
 // ==========================================
+function obterDataLocalISO(dataObj = new Date()) {
+    const ano = dataObj.getFullYear();
+    const mes = String(dataObj.getMonth() + 1).padStart(2, "0");
+    const dia = String(dataObj.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+}
+
 function mostrarModalAviso(mensagem, titulo = "Aviso", tipo = "aviso") {
     const modalAviso = document.getElementById("modal-aviso-sistema");
     const caixaAviso = document.getElementById("modal-aviso-caixa");
@@ -57,9 +64,6 @@ function mostrarModalAviso(mensagem, titulo = "Aviso", tipo = "aviso") {
         btnFechar.focus();
     });
 }
-
-
-
 function mostrarModalConfirmacao(mensagem, titulo = "Confirmar Exclusão") {
     let modalConf = document.getElementById("modal-confirmacao-dinamico");
     if (!modalConf) {
@@ -114,7 +118,6 @@ function mostrarModalConfirmacao(mensagem, titulo = "Confirmar Exclusão") {
         modalConf.addEventListener("click", onFora);
     });
 }
-
 // ==========================================
 // 2. DATA E SAUDAÇÃO (Apenas na home.html)
 // ==========================================
@@ -133,6 +136,7 @@ if (elSaudacao && elDataAtual) {
     elSaudacao.textContent = saudacaoTexto;
     elDataAtual.textContent = agora.toLocaleDateString('pt-BR', opcoesData);
 }
+
 // ==========================================
 // 3. NOTIFICAÇÕES (Todas as páginas - Ocultar ao ler)
 // ==========================================
@@ -143,29 +147,38 @@ const badgeNotif = document.getElementById("badge-notificacao");
 const listaNotifEl = document.getElementById("lista-notificacoes");
 
 if (listaNotifEl) {
-    const assinaturaAtual = listaNotifEl.textContent.replace(/\s+/g, " ").trim();
-    const assinaturaLida = localStorage.getItem("notifAssinaturaLida");
+    const alertasNaoLidos = Array.from(listaNotifEl.querySelectorAll("li.nao-lida"));
+    const assinaturaAlertas = alertasNaoLidos
+        .map((li) => li.textContent.replace(/\s+/g, " ").trim())
+        .join("|");
+    const assinaturaLida = localStorage.getItem("notifAlertasLidos") || "";
 
-    function limparListaNotificacoes() {
-        listaNotifEl.innerHTML = `
-            <li>
-                <strong>Tudo em ordem!</strong>
-                <p>Nenhuma notificação pendente no momento.</p>
-                <span>Agora</span>
-            </li>
-        `;
+    function ocultarAlertasLidos() {
+        alertasNaoLidos.forEach((li) => li.remove());
         if (badgeNotif) badgeNotif.style.display = "none";
         if (btnLimparNotif) btnLimparNotif.style.display = "none";
+
+        if (listaNotifEl.children.length === 0) {
+            listaNotifEl.innerHTML = `
+                <li>
+                    <strong>Tudo em ordem!</strong>
+                    <p>Nenhuma notificação pendente no momento.</p>
+                    <span>Agora</span>
+                </li>
+            `;
+        }
     }
 
-    if (assinaturaLida === assinaturaAtual) {
-        limparListaNotificacoes();
+    if (assinaturaAlertas && assinaturaLida === assinaturaAlertas) {
+        ocultarAlertasLidos();
     }
 
     if (btnLimparNotif) {
         btnLimparNotif.addEventListener("click", () => {
-            localStorage.setItem("notifAssinaturaLida", assinaturaAtual);
-            limparListaNotificacoes();
+            if (assinaturaAlertas) {
+                localStorage.setItem("notifAlertasLidos", assinaturaAlertas);
+            }
+            ocultarAlertasLidos();
         });
     }
 }
@@ -343,7 +356,6 @@ if (inputArquivo) {
 }
 
 if (btnRemoverFoto) btnRemoverFoto.addEventListener("click", limparFotoUpload);
-
 function fecharModalCadastro() {
     if (!modalAdicionar) return;
     modalAdicionar.classList.remove("ativo");
@@ -533,6 +545,7 @@ if (gridAcervo) {
             <circle cx="200" cy="78" r="22" fill="none" stroke="#163C2B" stroke-width="2" stroke-dasharray="10 6"/>
         `)
     };
+
     document.querySelectorAll(".card-produto").forEach((card) => {
         const img = card.querySelector("img");
         const cat = card.getAttribute("data-categoria") || "Livro";
@@ -581,7 +594,6 @@ if (gridAcervo) {
         }
         vazioAcervoBox.classList.toggle("ativo", cardsFiltrados.length === 0 && (todosCards.length > 0 || temFiltroAtivo));
 
-
         renderizarControlesPaginacao(
             paginacaoAcervoContainer,
             cardsFiltrados.length,
@@ -616,6 +628,7 @@ if (gridAcervo) {
 
     if (inputBuscaAcervo) inputBuscaAcervo.addEventListener("input", () => filtrarCards(true));
     if (formBuscaAcervo) formBuscaAcervo.addEventListener("submit", (e) => { e.preventDefault(); filtrarCards(true); });
+
     if (modalDetalhes) {
         function formatarVendaEmDuasLinhas(elementoId, textoVenda) {
             const el = document.getElementById(elementoId);
@@ -663,6 +676,13 @@ if (gridAcervo) {
             document.getElementById("det-qtd-acao").textContent = card.getAttribute("data-qtd-ultima-acao") || `+${qtdRestante}`;
 
             document.getElementById("det-observacoes").textContent = card.getAttribute("data-obs") || card.querySelector(".card-produto-desc").textContent;
+
+            const btnMovItem = document.getElementById("btn-movimentar-item");
+            if (btnMovItem) {
+                const prodId = card.getAttribute("data-id") || "";
+                btnMovItem.href = prodId ? `/movimentacoes/?item=${prodId}` : "/movimentacoes/";
+            }
+
             modalDetalhes.classList.add("ativo");
         });
 
@@ -726,6 +746,7 @@ if (gridAcervo) {
         }
     }
 }
+
 // ==========================================
 // 6. PÁGINA GESTÃO DE VENDAS (Exclusivo #tabela-gestao)
 // ==========================================
@@ -805,6 +826,7 @@ if (tabelaGestao) {
             }
         );
     }
+
     botoesCatGestao.forEach((btn) => {
         btn.addEventListener("click", () => {
             botoesCatGestao.forEach((b) => b.classList.remove("ativo"));
@@ -873,6 +895,7 @@ if (tabelaGestao) {
         overlay.addEventListener("click", () => asideVendidos.classList.remove("aberto"));
     }
 }
+
 // ==========================================
 // 7. MODAL BALANÇO: LUCROS E GASTOS TOTAIS
 // ==========================================
@@ -894,8 +917,7 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
 
     let catBalancoAtual = "Tudo";
     let tipoBalancoAtual = "Todos";
-    const hoje = new Date();
-    const isoHoje = hoje.toISOString().split("T")[0];
+    const isoHoje = obterDataLocalISO();
 
     if (inputDataInicio && inputDataFim) {
         inputDataInicio.removeAttribute("min");
@@ -974,7 +996,6 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
                     somaGastos += valorNum;
                 }
             }
-
         });
 
         if (elTotalLucro) elTotalLucro.textContent = somaLucros.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -994,6 +1015,7 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
     botoesTipoBalanco.forEach((btn) => btn.addEventListener("click", () => { botoesTipoBalanco.forEach((b) => b.classList.remove("ativo")); btn.classList.add("ativo"); tipoBalancoAtual = btn.getAttribute("data-tipo-balanco"); filtrarTabelaBalanco(); }));
     if (inputBuscaBalanco) inputBuscaBalanco.addEventListener("input", filtrarTabelaBalanco);
 }
+
 // ==========================================
 // 8. PÁGINA VENDAS / PDV + HISTÓRICO (vendas.html)
 // ==========================================
@@ -1116,6 +1138,7 @@ if (gridPdv) {
     if (formBuscaPdv) formBuscaPdv.addEventListener("submit", (e) => { e.preventDefault(); filtrarProdutosPdv(); });
     const formatarMoeda = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+
     function calcularTotaisPdv() {
         const subtotal = carrinho.reduce((acc, item) => acc + item.preco * item.qtd, 0);
         const desconto = Math.max(0, parseFloat(inputDesconto?.value) || 0);
@@ -1183,6 +1206,7 @@ if (gridPdv) {
     if (inputRecebido) inputRecebido.addEventListener("input", calcularTotaisPdv);
     if (btnLimparCarrinho) btnLimparCarrinho.addEventListener("click", () => { carrinho = []; if (inputDesconto) inputDesconto.value = ""; if (inputRecebido) inputRecebido.value = ""; const cli = document.getElementById("pdv-cliente"); if (cli) cli.value = ""; renderizarCarrinho(); });
 
+
     if (btnFinalizarVenda && modalComprovante) {
         btnFinalizarVenda.addEventListener("click", async () => {
             if (carrinho.length === 0) return;
@@ -1190,6 +1214,8 @@ if (gridPdv) {
             const desconto = Math.max(0, parseFloat(inputDesconto?.value) || 0);
             const total = Math.max(0, subtotal - desconto);
             const pagamento = selectPagamento ? selectPagamento.value : "Pix";
+            const recebidoVal = pagamento === "Dinheiro" ? (parseFloat(inputRecebido?.value) || 0) : null;
+            const trocoVal = (pagamento === "Dinheiro" && recebidoVal > 0) ? Math.max(0, recebidoVal - total) : null;
             const clienteInfo = document.getElementById("pdv-cliente")?.value.trim() || "Não informado";
             const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
 
@@ -1207,7 +1233,8 @@ if (gridPdv) {
                         itens: carrinho.map((i) => ({ id: i.id, qtd: i.qtd })),
                         cliente: clienteInfo,
                         pagamento: pagamento,
-                        desconto: desconto
+                        desconto: desconto,
+                        recebido: recebidoVal
                     })
                 });
 
@@ -1228,17 +1255,78 @@ if (gridPdv) {
                 });
                 atualizarVisualCardsPdv();
 
+                const listaNotif = document.getElementById("lista-notificacoes");
+                if (listaNotif) {
+                    let liUltimaVenda = Array.from(listaNotif.querySelectorAll("li")).find(
+                        (li) => li.querySelector("strong")?.textContent.trim() === "Última venda concluída"
+                    );
+                    if (!liUltimaVenda) {
+                        liUltimaVenda = document.createElement("li");
+                        listaNotif.appendChild(liUltimaVenda);
+                    }
+                    liUltimaVenda.innerHTML = `
+                        <strong>Última venda concluída</strong>
+                        <p>Venda de ${formatarMoeda(total)} via ${pagamento}.</p>
+                        <span>${dados.data_hora}</span>
+                    `;
+                }
+
+
                 document.getElementById("comp-data").textContent = dados.data_hora;
                 document.getElementById("comp-lista-itens").innerHTML = carrinho.map((i) => `<div class="comp-linha"><span>${i.qtd}x ${i.titulo}</span><strong>${formatarMoeda(i.preco * i.qtd)}</strong></div>`).join("");
-                document.getElementById("comp-resumo-pagamento").innerHTML = `<div><strong>Pagamento:</strong> ${pagamento}</div>${desconto > 0 ? `<div><strong>Desconto:</strong> - ${formatarMoeda(desconto)}</div>` : ""}<div><strong>Total Pago:</strong> ${formatarMoeda(total)}</div>`;
+
+                const htmlRecebidoComp = (pagamento === "Dinheiro" && recebidoVal > 0)
+                    ? `<div><strong>Valor Recebido:</strong> ${formatarMoeda(recebidoVal)}</div>`
+                    : "";
+                const htmlTrocoComp = (pagamento === "Dinheiro" && recebidoVal > 0)
+                    ? `<div><strong>Troco:</strong> ${formatarMoeda(trocoVal)}</div>`
+                    : "";
+
+                document.getElementById("comp-resumo-pagamento").innerHTML = `
+                    <div><strong>Cliente:</strong> ${clienteInfo}</div>
+                    <div><strong>Vendedor:</strong> ${dados.vendedor || "Meu nome"}</div>
+                    <div><strong>Forma de Pagamento:</strong> ${pagamento}</div>
+                    <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
+                    <div><strong>Valor Total:</strong> ${formatarMoeda(subtotal)}</div>
+                    ${htmlRecebidoComp}
+                    ${desconto > 0 ? `<div><strong>Desconto:</strong> - ${formatarMoeda(desconto)}</div>` : ""}
+                    ${htmlTrocoComp}
+                    <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
+                    <div><strong>Valor Pago:</strong> ${formatarMoeda(total)}</div>
+                `;
+
+                const limparPrefixoMoeda = (val) => formatarMoeda(val).replace(/^R\$\s*/i, "");
 
                 const tbodyHist = document.querySelector("#tabela-historico-vendas tbody");
                 if (tbodyHist) {
                     const novaLinha = document.createElement("tr");
+                    novaLinha.className = "linha-venda-hist";
+                    novaLinha.style.cursor = "pointer";
+                    novaLinha.setAttribute("data-id", dados.venda_id || "");
+                    novaLinha.setAttribute("data-data", dados.data_hora);
+                    novaLinha.setAttribute("data-cliente", clienteInfo);
                     novaLinha.setAttribute("data-pagamento", pagamento);
-                    novaLinha.setAttribute("data-iso", dados.iso_data);
+                    novaLinha.setAttribute("data-desconto", limparPrefixoMoeda(desconto));
+                    novaLinha.setAttribute("data-total", limparPrefixoMoeda(total));
+                    novaLinha.setAttribute("data-vendedor", dados.vendedor || "Meu nome");
+                    novaLinha.setAttribute("data-iso", dados.iso_data || obterDataLocalISO());
                     novaLinha.setAttribute("data-valor", total.toFixed(2));
-                    novaLinha.innerHTML = `<td>${dados.data_hora}</td><td><strong>${carrinho.map((i) => `${i.qtd}x ${i.titulo}`).join(", ")}</strong></td><td>${clienteInfo}</td><td><span class="status disponivel">${pagamento}</span></td><td>${formatarMoeda(desconto)}</td><td><strong>${formatarMoeda(total)}</strong></td><td>${dados.vendedor}</td>`;
+                    novaLinha.setAttribute("data-recebido", (pagamento === "Dinheiro" && recebidoVal > 0) ? limparPrefixoMoeda(recebidoVal) : "");
+                    novaLinha.setAttribute("data-troco", (pagamento === "Dinheiro" && recebidoVal > 0) ? limparPrefixoMoeda(trocoVal) : "");
+                    novaLinha.setAttribute(
+                        "data-itens",
+                        carrinho.map((i) => `${i.qtd}x ${i.titulo}|${limparPrefixoMoeda(i.preco * i.qtd)}`).join(";")
+                    );
+
+                    const resumoItens = carrinho.map((i) => `${i.qtd}x ${i.titulo}`).join(", ");
+                    const classeStatus = pagamento === "Dinheiro" ? "baixo" : "disponivel";
+
+                    novaLinha.innerHTML = `
+                        <td><strong>${resumoItens}</strong></td>
+                        <td>${clienteInfo}</td>
+                        <td><span class="status ${classeStatus}">${pagamento}</span></td>
+                        <td><strong>${formatarMoeda(total)}</strong></td>
+                    `;
                     tbodyHist.prepend(novaLinha);
                 }
 
@@ -1271,6 +1359,7 @@ if (gridPdv) {
     if (btnFecharCarrinho && asideCarrinho && overlay) btnFecharCarrinho.addEventListener("click", () => { asideCarrinho.classList.remove("aberto"); overlay.classList.remove("ativo"); });
     if (overlay && asideCarrinho) overlay.addEventListener("click", () => asideCarrinho.classList.remove("aberto"));
 }
+
 
 // ==========================================
 // 8.1 MODAL HISTÓRICO COMPLETO DE VENDAS (vendas.html e gestao.html)
@@ -1361,6 +1450,8 @@ if (btnAbrirHistVendas && modalHistVendas && tabelaHistVendas) {
 }
 
 
+
+
 // ==========================================
 // 9. PÁGINA DE LOGIN (login.html - Mostrar Senha)
 // ==========================================
@@ -1396,6 +1487,7 @@ function verificarTamanhoPaginacao() {
 }
 window.addEventListener("resize", verificarTamanhoPaginacao);
 verificarTamanhoPaginacao();
+
 
 // ==========================================
 // 11. PÁGINA MOVIMENTAÇÕES (movimentacoes.html)
@@ -1458,6 +1550,7 @@ if (tabelaMov) {
             img.src = imgsPadraoMov[cat] || imgsPadraoMov["Livro"];
         }
     });
+
 
     const vazioMovBox = criarCaixaNaoEncontrado(() => {
         if (inputBuscaMov) inputBuscaMov.value = "";
@@ -1543,6 +1636,7 @@ if (tabelaMov) {
     if (inputBuscaMov) inputBuscaMov.addEventListener("input", () => atualizarTabelaMov(true));
     if (formBuscaMov) formBuscaMov.addEventListener("submit", (e) => { e.preventDefault(); atualizarTabelaMov(true); });
 
+
     function atualizarTabelaMov(resetarPagina = false) {
         if (resetarPagina) paginaAtualMov = 1;
 
@@ -1601,6 +1695,19 @@ if (tabelaMov) {
     }
 
     atualizarTabelaMov(true);
+
+    const paramsUrlMov = new URLSearchParams(window.location.search);
+    const itemIdUrl = paramsUrlMov.get("item");
+    if (itemIdUrl) {
+        const linhaAlvo = tbodyMov.querySelector(`tr[data-item-id="${itemIdUrl}"]`);
+        if (linhaAlvo) {
+            linhaAlvo.click();
+            window.history.replaceState({}, "", window.location.pathname);
+        }
+    }
+
+    atualizarTabelaMov(true);
+
 
     const modalMov = document.getElementById("modal-movimentar-item");
     const btnFecharMovModal = document.getElementById("btn-fechar-mov-modal");
@@ -1684,6 +1791,7 @@ if (tabelaMov) {
     if (inputFiltroHistMov) {
         inputFiltroHistMov.addEventListener("input", () => renderizarHistoricoItemMov(true));
     }
+
 
     tbodyMov.addEventListener("click", (e) => {
         const linha = e.target.closest(".linha-movimentacao");
@@ -1787,7 +1895,7 @@ if (tabelaMov) {
                 });
 
                 const historicoCompletoAtual = linhaMovSelecionada.getAttribute("data-historico") || novoRegistro;
-                const isoHoje = new Date().toISOString().split("T")[0];
+                const isoHoje = obterDataLocalISO();
                 const dtFormatadaTabela = dados.dt_hist.replace(" ", " às ");
 
                 const novaLinhaTabela = document.createElement("tr");
@@ -1966,9 +2074,8 @@ if (tabelaMov) {
                     throw new Error(dados.erro || "Erro ao zerar ou baixar o estoque.");
                 }
 
-                                fecharModalExclusao();
+                fecharModalExclusao();
 
-                // Se o item foi excluído definitivamente do banco, fecha os modais e volta para a página de Movimentações
                 if (dados.excluido_completo) {
                     if (modalMov) modalMov.classList.remove("ativo");
                     window.location.reload();
@@ -1983,16 +2090,14 @@ if (tabelaMov) {
                 const respNome = linhaMovSelecionada.children[3]?.textContent.trim() || "Administrador";
                 const novoRegistro = `${dtHist}|${respNome}|Exclusão|${qtdTextoMov}`;
 
-                // 1. Atualiza o estoque e histórico nas linhas da tabela
                 tbodyMov.querySelectorAll(`tr[data-item-id="${produtoId}"]`).forEach((tr) => {
                     tr.setAttribute("data-estoque-atual", novoEstoque);
                     const histAntigo = tr.getAttribute("data-historico") || "";
                     tr.setAttribute("data-historico", histAntigo ? `${novoRegistro};${histAntigo}` : novoRegistro);
                 });
 
-                // 2. Insere a nova linha de Exclusão no topo da tabela principal
                 const historicoCompletoAtual = linhaMovSelecionada.getAttribute("data-historico") || novoRegistro;
-                const isoHoje = agora.toISOString().split("T")[0];
+                const isoHoje = obterDataLocalISO(agora);
                 const novaLinhaTabela = document.createElement("tr");
                 novaLinhaTabela.className = "linha-movimentacao";
                 novaLinhaTabela.setAttribute("data-item-id", produtoId);
@@ -2024,7 +2129,6 @@ if (tabelaMov) {
                 linhaMovSelecionada = novaLinhaTabela;
                 atualizarTabelaMov(true);
 
-                // 3. Atualiza o modal de Movimentações em tempo real
                 registrosHistItemMov.unshift({
                     dt: dtHist,
                     resp: respNome,
@@ -2041,7 +2145,6 @@ if (tabelaMov) {
                     btnExcluirItem.style.cursor = "not-allowed";
                 }
 
-                // 4. Exibe a mensagem na mesma caixa de feedback interna do modal (para baixa parcial ou zerado com vendas)
                 if (feedbackMov) {
                     feedbackMov.classList.add("erro");
                     if (dados.aviso) {
@@ -2058,8 +2161,6 @@ if (tabelaMov) {
                 atualizarTextoBotaoExclusao();
             }
         });
-
-
     }
 }
 
@@ -2073,3 +2174,400 @@ if (elErroCadastro) {
         mostrarModalAviso(msgErro, "Não foi possível salvar o item", "erro");
     }
 }
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    const modalDetVenda = document.getElementById("modal-detalhes-venda");
+    const btnFecharDetVenda = document.getElementById("btn-fechar-det-venda");
+    const btnOkDetVenda = document.getElementById("btn-ok-det-venda");
+    const tabelaHistVendas = document.getElementById("tabela-historico-vendas");
+
+    function abrirDetalhesVenda(tr) {
+        if (!modalDetVenda || !tr) return;
+
+        const dataHora = tr.getAttribute("data-data") || "—";
+        const cliente = tr.getAttribute("data-cliente") || "Não informado";
+        const pagamento = tr.getAttribute("data-pagamento") || "—";
+        const desconto = tr.getAttribute("data-desconto") || "0,00";
+        const total = tr.getAttribute("data-total") || "0,00";
+        const vendedor = tr.getAttribute("data-vendedor") || "—";
+        const itensRaw = tr.getAttribute("data-itens") || "";
+        const recebido = tr.getAttribute("data-recebido") || "";
+        const troco = tr.getAttribute("data-troco") || "";
+
+        const tituloEl = document.getElementById("det-venda-titulo");
+        if (tituloEl) tituloEl.textContent = "Detalhes da Venda";
+
+        const dataEl = document.getElementById("det-venda-data");
+        if (dataEl) dataEl.textContent = dataHora;
+
+        let subtotalNum = 0;
+        const listaEl = document.getElementById("det-venda-lista-itens");
+        if (listaEl) {
+            listaEl.innerHTML = "";
+            itensRaw.split(";").filter(Boolean).forEach((parte) => {
+                const [nomeQtd, valorItem] = parte.split("|");
+                const num = parseFloat((valorItem || "0").replace(/\./g, "").replace(",", ".")) || 0;
+                subtotalNum += num;
+
+                const linha = document.createElement("div");
+                linha.className = "comp-linha";
+                linha.innerHTML = `<span>${nomeQtd || ""}</span><strong>R$ ${valorItem || "0,00"}</strong>`;
+                listaEl.appendChild(linha);
+            });
+        }
+
+        const subtotalFormatado = subtotalNum.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const htmlDinheiroDet = (pagamento === "Dinheiro" && recebido)
+            ? `<div><strong>Valor Recebido:</strong> R$ ${recebido}</div><div><strong>Troco:</strong> R$ ${troco || "0,00"}</div>`
+            : "";
+
+        const resumoEl = document.getElementById("det-venda-resumo");
+        if (resumoEl) {
+        const htmlRecebidoDet = (pagamento === "Dinheiro" && recebido)
+            ? `<div><strong>Valor Recebido:</strong> R$ ${recebido}</div>`
+            : "";
+        const htmlTrocoDet = (pagamento === "Dinheiro" && recebido)
+            ? `<div><strong>Troco:</strong> R$ ${troco || "0,00"}</div>`
+            : "";
+
+        const resumoEl = document.getElementById("det-venda-resumo");
+            if (resumoEl) {
+                resumoEl.innerHTML = `
+                    <div><strong>Cliente:</strong> ${cliente}</div>
+                    <div><strong>Vendedor:</strong> ${vendedor}</div>
+                    <div><strong>Forma de Pagamento:</strong> ${pagamento}</div>
+                    <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
+                    <div><strong>Valor Total:</strong> R$ ${subtotalFormatado}</div>
+                    ${htmlRecebidoDet}
+                    <div><strong>Desconto:</strong> R$ ${desconto}</div>
+                    ${htmlTrocoDet}
+                    <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
+                    <div><strong>Valor Pago:</strong> R$ ${total}</div>
+                `;
+            }
+        }
+
+        modalDetVenda.classList.add("ativo");
+    }
+
+    if (tabelaHistVendas) {
+        tabelaHistVendas.addEventListener("click", (e) => {
+            const tr = e.target.closest("tbody tr");
+            if (tr && !tr.classList.contains("linha-vazia-filtro")) {
+                abrirDetalhesVenda(tr);
+            }
+        });
+    }
+
+    const listaCardsVendidos = document.getElementById("lista-cards-vendidos");
+    if (listaCardsVendidos) {
+        listaCardsVendidos.addEventListener("click", (e) => {
+            const card = e.target.closest(".card-vendido");
+            if (card) {
+                document.getElementById("aside-vendidos")?.classList.remove("aberto");
+                document.getElementById("overlay")?.classList.remove("ativo");
+                abrirDetalhesVenda(card);
+            }
+        });
+    }
+
+    [btnFecharDetVenda, btnOkDetVenda].forEach((btn) => {
+        if (btn) btn.addEventListener("click", () => modalDetVenda.classList.remove("ativo"));
+    });
+
+    if (modalDetVenda) {
+        modalDetVenda.addEventListener("click", (e) => {
+            if (e.target === modalDetVenda) modalDetVenda.classList.remove("ativo");
+        });
+    }
+        // =========================================================================
+    // MODAL DE MOVIMENTAÇÃO DIRETO NA PÁGINA DO ACERVO
+    // =========================================================================
+    const btnMovimentarAcervo = document.getElementById("btn-movimentar-item");
+    const gridAcervoEl = document.getElementById("grid-acervo");
+
+    if (btnMovimentarAcervo && gridAcervoEl) {
+        const modalMovAc = document.getElementById("modal-movimentar-item");
+        const modalDetAc = document.getElementById("modal-detalhes");
+        const btnFecharMovAc = document.getElementById("btn-fechar-mov-modal");
+        const btnMaisAc = document.getElementById("btn-mov-mais");
+        const btnMenosAc = document.getElementById("btn-mov-menos");
+        const inputQtdAc = document.getElementById("mov-qtd-acrescentar");
+        const btnConfirmarAddAc = document.getElementById("btn-confirmar-mov");
+        const feedbackMovAc = document.getElementById("mov-feedback-sucesso");
+        const inputFiltroHistAc = document.getElementById("input-filtro-hist-mov");
+        const tbodyHistAc = document.getElementById("lista-historico-item-mov");
+        const pagHistAcEl = document.getElementById("paginacao-hist-item-mov");
+
+        const btnAbrirBaixaAc = document.getElementById("btn-excluir-item");
+        const modalBaixaAc = document.getElementById("modal-confirmar-exclusao");
+        const nomeItemBaixaAc = document.getElementById("nome-item-exclusao");
+        const boxSliderBaixaAc = document.getElementById("box-slider-exclusao");
+        const sliderBaixaAc = document.getElementById("slider-qtd-exclusao");
+        const valorQtdBaixaAc = document.getElementById("valor-qtd-exclusao");
+        const maxQtdBaixaAc = document.getElementById("max-qtd-exclusao");
+        const btnTudoBaixaAc = document.getElementById("btn-selecionar-tudo");
+        const btnCancelarBaixaAc = document.getElementById("btn-cancelar-exclusao");
+        const btnConfirmarBaixaAc = document.getElementById("btn-confirmar-exclusao");
+
+        let cardAtivoMov = null;
+        let registrosHistAc = [];
+        let pagAtualHistAc = 1;
+        let estoqueAtualAc = 0;
+
+        function renderHistAcervoMov(reset = false) {
+            if (!tbodyHistAc) return;
+            if (reset) pagAtualHistAc = 1;
+            const termo = inputFiltroHistAc ? inputFiltroHistAc.value : "";
+            const filtrados = registrosHistAc.filter((r) =>
+                correspondeBusca(`${r.dt} ${r.resp} ${r.acao} ${r.qtd}`, termo)
+            );
+            const totalPag = Math.max(1, Math.ceil(filtrados.length / 5));
+            if (pagAtualHistAc > totalPag) pagAtualHistAc = totalPag;
+            const ini = (pagAtualHistAc - 1) * 5;
+            const itensPag = filtrados.slice(ini, ini + 5);
+
+            tbodyHistAc.innerHTML = itensPag.length === 0
+                ? `<tr><td colspan="4" style="text-align:center; color:#888; padding:12px;">Nenhum registro encontrado.</td></tr>`
+                : itensPag.map((r) => `<tr><td>${r.dt || "-"}</td><td>${r.resp || "-"}</td><td>${r.acao || "-"}</td><td><strong>${r.qtd || "-"}</strong></td></tr>`).join("");
+
+            if (!pagHistAcEl) return;
+            if (filtrados.length <= 5) {
+                pagHistAcEl.style.display = "none";
+                pagHistAcEl.innerHTML = "";
+                return;
+            }
+            pagHistAcEl.style.display = "flex";
+            let botoes = `<button type="button" class="btn-mini-pag" data-hapag="${pagAtualHistAc - 1}" ${pagAtualHistAc === 1 ? "disabled" : ""}>&lsaquo;</button>`;
+            for (let i = 1; i <= totalPag; i++) {
+                botoes += `<button type="button" class="btn-mini-pag ${i === pagAtualHistAc ? "ativo" : ""}" data-hapag="${i}">${i}</button>`;
+            }
+            botoes += `<button type="button" class="btn-mini-pag" data-hapag="${pagAtualHistAc + 1}" ${pagAtualHistAc === totalPag ? "disabled" : ""}>&rsaquo;</button>`;
+            pagHistAcEl.innerHTML = `<span>${filtrados.length} registros (5 por pág.)</span><div class="mini-pag-botoes">${botoes}</div>`;
+            pagHistAcEl.querySelectorAll(".btn-mini-pag:not(:disabled)").forEach((b) => {
+                b.addEventListener("click", () => {
+                    pagAtualHistAc = parseInt(b.getAttribute("data-hapag"), 10);
+                    renderHistAcervoMov(false);
+                });
+            });
+        }
+        function atualizarBadgeCardAcervo(card, novoEst) {
+            const badge = card.querySelector(".status");
+            const novaClasse = novoEst === 0 ? "status esgotado" : (novoEst <= 5 ? "status baixo" : "status disponivel");
+            if (badge) {
+                badge.textContent = `${novoEst} un.`;
+                badge.className = novaClasse;
+            }
+            const totalSaiuNum = parseInt(card.getAttribute("data-total-saiu") || "0", 10) || 0;
+            const novoTotalEntrou = novoEst + totalSaiuNum;
+            card.setAttribute("data-total-entrou", `${novoTotalEntrou} un.`);
+
+            const detEstoqueEl = document.getElementById("det-estoque");
+            if (detEstoqueEl) {
+                detEstoqueEl.textContent = `${novoEst} un. restantes`;
+                detEstoqueEl.className = novaClasse;
+            }
+            const detRestanteEl = document.getElementById("det-qtd-restante");
+            if (detRestanteEl) detRestanteEl.textContent = `${novoEst} un.`;
+
+            const detEntrouEl = document.getElementById("det-total-entrou");
+            if (detEntrouEl) detEntrouEl.textContent = `${novoTotalEntrou} un.`;
+        }
+
+        if (inputFiltroHistAc) inputFiltroHistAc.addEventListener("input", () => renderHistAcervoMov(true));
+
+        btnMovimentarAcervo.addEventListener("click", () => {
+            const tituloAtual = document.getElementById("det-titulo")?.textContent || "";
+            cardAtivoMov = Array.from(gridAcervoEl.querySelectorAll(".card-produto")).find(
+                (c) => c.querySelector("h3")?.textContent === tituloAtual
+            );
+            if (!cardAtivoMov || !modalMovAc) return;
+
+            const est = parseInt(cardAtivoMov.querySelector(".status")?.textContent, 10) || 0;
+            document.getElementById("mov-modal-img").src = cardAtivoMov.querySelector("img")?.src || "";
+            document.getElementById("mov-modal-cat").textContent = cardAtivoMov.getAttribute("data-categoria") || "Artigo";
+            document.getElementById("mov-modal-titulo").textContent = tituloAtual;
+            document.getElementById("mov-modal-estoque").textContent = `${est} un.`;
+
+            if (btnAbrirBaixaAc) {
+                btnAbrirBaixaAc.disabled = est <= 0;
+                btnAbrirBaixaAc.style.opacity = est <= 0 ? "0.5" : "1";
+                btnAbrirBaixaAc.style.cursor = est <= 0 ? "not-allowed" : "pointer";
+            }
+
+            if (inputFiltroHistAc) inputFiltroHistAc.value = "";
+            const rawHist = cardAtivoMov.getAttribute("data-historico") || "";
+            registrosHistAc = rawHist
+                ? rawHist.split(";").map((item) => {
+                    const [dt, resp, acao, qtd] = item.split("|");
+                    return { dt, resp, acao, qtd };
+                })
+                : [];
+            renderHistAcervoMov(true);
+
+            if (inputQtdAc) inputQtdAc.value = 1;
+            if (feedbackMovAc) feedbackMovAc.style.display = "none";
+            modalMovAc.style.zIndex = "1250";
+            modalMovAc.classList.add("ativo");
+        });
+
+        if (btnFecharMovAc && modalMovAc) {
+            btnFecharMovAc.addEventListener("click", () => modalMovAc.classList.remove("ativo"));
+            modalMovAc.addEventListener("click", (e) => { if (e.target === modalMovAc) modalMovAc.classList.remove("ativo"); });
+        }
+        if (btnMaisAc && inputQtdAc) btnMaisAc.addEventListener("click", () => { inputQtdAc.value = (parseInt(inputQtdAc.value, 10) || 0) + 1; });
+        if (btnMenosAc && inputQtdAc) btnMenosAc.addEventListener("click", () => { const v = parseInt(inputQtdAc.value, 10) || 1; if (v > 1) inputQtdAc.value = v - 1; });
+        if (btnConfirmarAddAc && inputQtdAc) {
+            btnConfirmarAddAc.addEventListener("click", async () => {
+                if (!cardAtivoMov) return;
+                const qtdAdd = Math.max(1, parseInt(inputQtdAc.value, 10) || 1);
+                const itemId = cardAtivoMov.getAttribute("data-id");
+                const titulo = cardAtivoMov.querySelector("h3")?.textContent || "Item";
+                const origemMov = document.getElementById("mov-origem")?.value || "Compra";
+                const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
+
+                btnConfirmarAddAc.disabled = true;
+                btnConfirmarAddAc.textContent = "Salvando...";
+                try {
+                    const resp = await fetch("/movimentacoes/adicionar/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+                        body: JSON.stringify({ produto_id: itemId, quantidade: qtdAdd, origem: origemMov })
+                    });
+                    const dados = await resp.json();
+                    if (!resp.ok || !dados.sucesso) throw new Error(dados.erro || "Erro ao atualizar estoque.");
+
+                    atualizarBadgeCardAcervo(cardAtivoMov, dados.novo_estoque);
+                    const novoReg = `${dados.dt_hist}|${dados.responsavel}|Adição|${dados.qtd_texto}`;
+                    const histAntigo = cardAtivoMov.getAttribute("data-historico") || "";
+                    cardAtivoMov.setAttribute("data-historico", histAntigo ? `${novoReg};${histAntigo}` : novoReg);
+
+                    registrosHistAc.unshift({ dt: dados.dt_hist, resp: dados.responsavel, acao: "Adição", qtd: dados.qtd_texto });
+                    renderHistAcervoMov(true);
+
+                    document.getElementById("mov-modal-estoque").textContent = `${dados.novo_estoque} un.`;
+                    inputQtdAc.value = 1;
+                    if (btnAbrirBaixaAc && dados.novo_estoque > 0) {
+                        btnAbrirBaixaAc.disabled = false;
+                        btnAbrirBaixaAc.style.opacity = "1";
+                        btnAbrirBaixaAc.style.cursor = "pointer";
+                    }
+                    if (feedbackMovAc) {
+                        feedbackMovAc.classList.remove("erro");
+                        feedbackMovAc.textContent = `Adicionamos +${qtdAdd} un. (${origemMov}) ao estoque de "${titulo}"! (Total atual: ${dados.novo_estoque} un.)`;
+                        feedbackMovAc.style.display = "block";
+                    }
+                } catch (erro) {
+                    mostrarModalAviso(erro.message, "Erro na movimentação", "erro");
+                } finally {
+                    btnConfirmarAddAc.disabled = false;
+                    btnConfirmarAddAc.textContent = "Confirmar Adição ao Acervo";
+                }
+            });
+        }
+        function atualizarBtnBaixaAc() {
+            const q = parseInt(sliderBaixaAc.value, 10);
+            valorQtdBaixaAc.textContent = q;
+            btnConfirmarBaixaAc.textContent = q >= estoqueAtualAc ? "Zerar estoque" : `Baixar ${q} un. do estoque`;
+        }
+
+        if (btnAbrirBaixaAc && modalBaixaAc) {
+            btnAbrirBaixaAc.addEventListener("click", () => {
+                if (!cardAtivoMov) return;
+                const titulo = cardAtivoMov.querySelector("h3")?.textContent || "Item";
+                estoqueAtualAc = parseInt(cardAtivoMov.querySelector(".status")?.textContent, 10) || 0;
+                if (estoqueAtualAc <= 0) {
+                    mostrarModalAviso("Este item já está com o estoque zerado (0 un.).", "Estoque Zerado", "aviso");
+                    return;
+                }
+                nomeItemBaixaAc.textContent = `"${titulo}"`;
+                boxSliderBaixaAc.style.display = estoqueAtualAc === 1 ? "none" : "flex";
+                sliderBaixaAc.min = 1;
+                sliderBaixaAc.max = estoqueAtualAc;
+                sliderBaixaAc.value = 1;
+                maxQtdBaixaAc.textContent = `de ${estoqueAtualAc} un.`;
+                atualizarBtnBaixaAc();
+                modalBaixaAc.classList.add("ativo");
+            });
+
+            sliderBaixaAc.addEventListener("input", atualizarBtnBaixaAc);
+            if (btnTudoBaixaAc) btnTudoBaixaAc.addEventListener("click", () => { sliderBaixaAc.value = estoqueAtualAc; atualizarBtnBaixaAc(); });
+            if (btnCancelarBaixaAc) btnCancelarBaixaAc.addEventListener("click", () => modalBaixaAc.classList.remove("ativo"));
+            modalBaixaAc.addEventListener("click", (e) => { if (e.target === modalBaixaAc) modalBaixaAc.classList.remove("ativo"); });
+
+            btnConfirmarBaixaAc.addEventListener("click", async () => {
+                if (!cardAtivoMov) return;
+                const produtoId = cardAtivoMov.getAttribute("data-id");
+                const titulo = cardAtivoMov.querySelector("h3")?.textContent || "Item";
+                const qtdRemover = parseInt(sliderBaixaAc.value, 10);
+                const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
+                const histStr = cardAtivoMov.getAttribute("data-historico") || "";
+                const possuiVendas = histStr.includes("|Venda|");
+
+                if (qtdRemover >= estoqueAtualAc && !possuiVendas) {
+                    const ok = await mostrarModalConfirmacao(
+                        `O item "${titulo}" ainda não possui nenhuma venda registrada. Ao zerar o estoque, ele será excluído definitivamente do acervo. Deseja continuar?`,
+                        "Excluir Item do Acervo?"
+                    );
+                    if (!ok) return;
+                }
+
+                btnConfirmarBaixaAc.disabled = true;
+                btnConfirmarBaixaAc.textContent = "Processando...";
+                try {
+                    const resp = await fetch(`/acervo/excluir/${produtoId}/`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+                        body: JSON.stringify({ quantidade: qtdRemover })
+                    });
+                    const dados = await resp.json();
+                    if (!resp.ok || !dados.sucesso) throw new Error(dados.erro || "Erro ao baixar estoque.");
+
+                    modalBaixaAc.classList.remove("ativo");
+                    if (dados.excluido_completo) {
+                        if (modalMovAc) modalMovAc.classList.remove("ativo");
+                        window.location.reload();
+                        return;
+                    }
+
+                    const novoEst = dados.novo_estoque ?? 0;
+                    atualizarBadgeCardAcervo(cardAtivoMov, novoEst);
+                    const zerou = novoEst === 0;
+                    const qtdTexto = zerou ? `-${qtdRemover} un. (Zerado)` : `-${qtdRemover} un. (Baixa)`;
+                    const agora = new Date();
+                    const dtHist = `${String(agora.getDate()).padStart(2, "0")}/${String(agora.getMonth() + 1).padStart(2, "0")}/${agora.getFullYear()} ${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
+                    const respNome = cardAtivoMov.getAttribute("data-editado-por") || "Usuário";
+                    const novoReg = `${dtHist}|${respNome}|Exclusão|${qtdTexto}`;
+                    const histAntigo = cardAtivoMov.getAttribute("data-historico") || "";
+                    cardAtivoMov.setAttribute("data-historico", histAntigo ? `${novoReg};${histAntigo}` : novoReg);
+
+                    registrosHistAc.unshift({ dt: dtHist, resp: respNome, acao: "Exclusão", qtd: qtdTexto });
+                    renderHistAcervoMov(true);
+
+                    document.getElementById("mov-modal-estoque").textContent = `${novoEst} un.`;
+                    if (zerou) {
+                        btnAbrirBaixaAc.disabled = true;
+                        btnAbrirBaixaAc.style.opacity = "0.5";
+                        btnAbrirBaixaAc.style.cursor = "not-allowed";
+                    }
+                    if (feedbackMovAc) {
+                        feedbackMovAc.classList.add("erro");
+                        feedbackMovAc.textContent = dados.aviso || `Baixamos -${qtdRemover} un. do estoque de "${titulo}"! (Total atual: ${novoEst} un.)`;
+                        feedbackMovAc.style.display = "block";
+                    }
+                } catch (erro) {
+                    mostrarModalAviso(erro.message, "Erro ao zerar estoque", "erro");
+                } finally {
+                    btnConfirmarBaixaAc.disabled = false;
+                    atualizarBtnBaixaAc();
+                }
+            });
+        }
+    }
+
+});

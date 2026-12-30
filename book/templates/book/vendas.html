@@ -31,7 +31,6 @@
         </div>
     </header>
 
-
     <main class="area-dados">
         <div class="topo-acervo">
             <div>
@@ -67,7 +66,7 @@
 
                     <div class="card-produto-rodape">
                         <span class="card-produto-preco">R$ {{ produto.preco }}</span>
-                        <span class="status {{ p.status_estoque.1 }}">{{ produto.estoque }} un.</span>
+                        <span class="status {{ produto.status_estoque.1 }}">{{ produto.estoque }} un.</span>
                     </div>
                 </div>
             </article>
@@ -138,6 +137,7 @@
         </div>
     </aside>
 {% endblock %}
+
 {% block modals %}
     <div class="modal-fundo" id="modal-comprovante">
         <div class="modal-caixa modal-comprovante-card">
@@ -194,19 +194,28 @@
                     <table class="tabela-acervo" id="tabela-historico-vendas">
                         <thead>
                             <tr>
-                                <th>Data e Hora</th>
                                 <th>Itens Vendidos</th>
                                 <th>Cliente / CPF</th>
                                 <th>Pagamento</th>
-                                <th>Desconto</th>
                                 <th>Total</th>
-                                <th>Vendedor</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for v in historico_vendas %}
-                            <tr data-pagamento="{{ v.forma_pagamento }}" data-iso="{{ v.data_hora|date:'Y-m-d' }}" data-valor="{{ v.valor_total|stringformat:'.2f' }}">
-                                <td>{{ v.data_hora|date:"d/m/Y \à\s H:i" }}</td>
+                            <tr class="linha-venda-hist"
+                                style="cursor: pointer;"
+                                data-id="{{ v.id }}"
+                                data-data="{{ v.data_hora|date:'d/m/Y \à\s H:i' }}"
+                                data-cliente="{{ v.cliente }}"
+                                data-pagamento="{{ v.forma_pagamento }}"
+                                data-desconto="{{ v.desconto|floatformat:2 }}"
+                                data-recebido="{% if v.valor_recebido %}{{ v.valor_recebido|floatformat:2 }}{% endif %}"
+                                data-troco="{% if v.troco is not None %}{{ v.troco|floatformat:2 }}{% endif %}"
+                                data-total="{{ v.valor_total|floatformat:2 }}"
+                                data-vendedor="{{ v.vendedor.username|default:'Meu nome' }}"
+                                data-iso="{{ v.data_hora|date:'Y-m-d' }}"
+                                data-valor="{{ v.valor_total|stringformat:'.2f' }}"
+                                data-itens="{% for it in v.itens.all %}{{ it.quantidade }}x {{ it.produto.titulo }}|{{ it.subtotal|floatformat:2 }}{% if not forloop.last %};{% endif %}{% endfor %}">
                                 <td>
                                     <strong>
                                         {% for it in v.itens.all %}{{ it.quantidade }}x {{ it.produto.titulo }}{% if not forloop.last %}, {% endif %}{% endfor %}
@@ -214,16 +223,40 @@
                                 </td>
                                 <td>{{ v.cliente }}</td>
                                 <td><span class="status {% if v.forma_pagamento == 'Dinheiro' %}baixo{% else %}disponivel{% endif %}">{{ v.forma_pagamento }}</span></td>
-                                <td>R$ {{ v.desconto }}</td>
-                                <td><strong>R$ {{ v.valor_total }}</strong></td>
-                                <td>{{ v.vendedor.username|default:"Meu nome" }}</td>
+                                <td><strong>R$ {{ v.valor_total|floatformat:2 }}</strong></td>
                             </tr>
                             {% endfor %}
                         </tbody>
-
                     </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: DETALHES DA VENDA SELECIONADA -->
+    <div class="modal-fundo" id="modal-detalhes-venda" style="z-index: 1350;">
+        <div class="modal-caixa modal-comprovante-card">
+            <div class="modal-topo">
+                <h3 id="det-venda-titulo">Detalhes da Venda</h3>
+                <button type="button" class="btn-fechar-modal" id="btn-fechar-det-venda" aria-label="Fechar">&times;</button>
+            </div>
+
+            <div class="comprovante-corpo">
+                <div class="icone-sucesso-venda">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <p class="comprovante-data" id="det-venda-data">--/--/----</p>
+
+                <div class="comprovante-lista" id="det-venda-lista-itens"></div>
+
+                <div class="comprovante-resumo" id="det-venda-resumo"></div>
+
+                <div class="modal-acoes" style="width: 100%;">
+                    <button type="button" class="btn-salvar" id="btn-ok-det-venda" style="width: 100%;">Fechar Detalhes</button>
                 </div>
             </div>
         </div>
     </div>
+
 {% endblock %}

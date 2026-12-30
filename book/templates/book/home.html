@@ -10,8 +10,8 @@
 
         {% include 'book/includes/notificacoes.html' %}
 
-        <form class="form-pesquisa" id="form-busca-home"> <!-- (no acervo.html: id="form-busca-acervo") -->
-            <input type="text" id="input-busca-home" placeholder="Pesquisar..."> <!-- (no acervo.html: id="input-busca-acervo") -->
+        <form class="form-pesquisa" id="form-busca-home">
+            <input type="text" id="input-busca-home" placeholder="Pesquisar...">
         </form>
 
         <div class="adicionar">
@@ -20,7 +20,6 @@
             </button>
         </div>
     </header>
-
 
     <main class="area-dados">
         <hgroup class="cabecalho-boas-vindas">
@@ -49,9 +48,8 @@
                     </div>
                 </div>
                 <h3>R$ {{ vendas_hoje_valor|floatformat:2 }}</h3>
-                <span class="card-detalhe positivo">{{ vendas_hoje_itens }} itens hoje • Ontem: R$ {{ vendas_ontem_valor|floatformat:2 }} ({{ vendas_ontem_itens }} un.)</span>
+                <span class="card-detalhe positivo">{{ vendas_hoje_itens }} itens hoje &bull; Ontem: R$ {{ vendas_ontem_valor|floatformat:2 }} ({{ vendas_ontem_itens }} un.)</span>
             </article>
-
 
             <article class="card">
                 <div class="card-topo">
@@ -75,7 +73,6 @@
 
                 <span class="card-detalhe negativo">Precisam de reposição</span>
             </article>
-
 
             <article class="card">
                 <div class="card-topo">
@@ -137,12 +134,6 @@
                             <td>{{ produto.observacoes|default:"—" }}</td>
                             <td><span class="status {{ produto.status_estoque.1 }}">{{ produto.status_estoque.0 }}</span></td>
                         </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="7" style="text-align: center; color: #666; padding: 20px;">
-                                Nenhum artigo cadastrado ainda. Clique em <strong>+ Adicionar Conteúdo</strong> para começar.
-                            </td>
-                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -150,6 +141,7 @@
         </section>
     </main>
 {% endblock %}
+
 {% block modals %}
     <div class="modal-fundo" id="modal-adicionar">
         <div class="modal-caixa">
@@ -162,7 +154,7 @@
                 {% csrf_token %}
                 <div class="campo-grupo">
                     <label for="item-titulo">Título / Nome do Artigo</label>
-                    <input type="text" id="item-titulo" name="titulo" placeholder="Ex: Contos Clássicos" maxlength="150" required>
+                    <input type="text" id="item-titulo" name="titulo" placeholder="Ex: Contos Clássicos" maxlength="200" required>
                 </div>
 
                 <div class="campo-duplo">
@@ -180,6 +172,7 @@
                         <input type="text" id="item-autor" name="autor" placeholder="Ex: Hans C. Andersen" maxlength="150" required>
                     </div>
                 </div>
+
                 <div class="campo-grupo">
                     <label for="item-origem">Origem da Entrada</label>
                     <select id="item-origem" name="origem" required>
@@ -187,7 +180,6 @@
                         <option value="Doação">Doação (custo zero)</option>
                     </select>
                 </div>
-
 
                 <div class="campo-duplo">
                     <div class="campo-grupo">
@@ -212,7 +204,7 @@
 
                 <div class="campo-grupo">
                     <label for="item-desc">Descrição breve</label>
-                    <input type="text" id="item-desc" name="descricao" placeholder="Ex: Edição de bolso com capa flexível" max_length=300 required>
+                    <input type="text" id="item-desc" name="descricao" placeholder="Ex: Edição de bolso com capa flexível" maxlength="300" required>
                 </div>
 
                 <div class="campo-grupo">
@@ -228,3 +220,4 @@
         </div>
     </div>
 {% endblock %}
+

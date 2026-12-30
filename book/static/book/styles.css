@@ -1,4 +1,4 @@
-@import url('https://googleapis.com');
+@import url('https://fonts.googleapis.com/css2?family=Metamorphous&display=swap');
 
 * {
     margin: 0;
@@ -19,8 +19,9 @@ body {
     grid-template-columns: 250px 1fr;
     overflow: hidden;
     background-color: #f8f9fa;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
 }
-
 /* * * * Sidebar Navegação com Fundo Animado * * * */
 .nav-aside {
     position: relative;
@@ -50,7 +51,6 @@ body {
     z-index: 1;
     background-repeat: repeat-y;
 }
-
 .nav-aside::before {
     background-size: 250px 320px;
     opacity: 0.14;
@@ -74,25 +74,24 @@ body {
         background-position: 0 0;
     }
 }
-
 .sidebar-topo {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: 25px 20px;
-    margin-bottom: 15px;
+    padding: 22px 18px;
+    margin-bottom: 12px;
     flex-shrink: 0;
 }
 
 .nav-aside hgroup h1 {
-    font-size: 2.3rem;
-    margin-bottom: 8px;
+    font-size: 1.95rem;
+    margin-bottom: 6px;
 }
 
 .nav-aside hgroup h4 {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     color: #ccc;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 
 .btn-fechar-menu {
@@ -104,7 +103,6 @@ body {
     line-height: 1;
     cursor: pointer;
 }
-
 .nav-aside ul {
     list-style: none;
     padding: 0;
@@ -120,18 +118,25 @@ body {
 
 .nav-aside ul li a {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 11px;
     width: 100%;
-    padding: 16px 20px;
+    padding: 15px 18px;
     color: #fff;
     text-decoration: none;
-    font-size: 16px;
+    font-size: 14.5px;
     z-index: 1;
     overflow: hidden;
     border-radius: 22px 0 0 22px;
     transition: color 0.3s ease, padding-left 0.3s ease, border-left 0.3s ease;
 }
-/* * * * Logo e Ícones do Menu Lateral * * * */
+
+.nav-aside ul li a svg {
+    flex-shrink: 0;
+    opacity: 0.9;
+}
+/* * * * Logo e Estados Ativos do Menu Lateral * * * */
 .marca-logo {
     display: flex;
     align-items: center;
@@ -141,12 +146,12 @@ body {
 
 .marca-logo h1 {
     margin-bottom: 0 !important;
-    font-size: 2.05rem !important;
+    font-size: 1.85rem !important;
 }
 
 .logo-icone {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
     background-color: rgba(212, 175, 55, 0.16);
     border: 1.5px solid #d4af37;
@@ -156,18 +161,6 @@ body {
     justify-content: center;
     flex-shrink: 0;
 }
-
-.nav-aside ul li a {
-    display: flex !important;
-    align-items: center;
-    gap: 12px;
-}
-
-.nav-aside ul li a svg {
-    flex-shrink: 0;
-    opacity: 0.9;
-}
-
 
 .nav-aside ul li a::before {
     content: "";
@@ -192,10 +185,9 @@ body {
 .nav-aside ul li a.active::before {
     transform: scaleX(1);
 }
-
 .nav-aside footer {
     margin-top: auto;
-    padding: 15px 20px 0 20px;
+    padding: 15px 18px 0 18px;
     border-top: 1px solid rgba(255, 255, 255, 0.25);
     flex-shrink: 0;
 }
@@ -203,13 +195,13 @@ body {
 .nav-aside footer .user {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
 }
 
 .nav-aside footer img,
 .nav-aside footer .user-avatar {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.12);
     border: 2px solid #d4af37;
@@ -220,14 +212,12 @@ body {
     flex-shrink: 0;
 }
 
-
 .nav-aside footer .user-info span {
     display: block;
-    font-size: 14px;
+    font-size: 13px;
     color: #ccc;
     font-weight: bold;
 }
-
 /* * * * Área Principal e Barra Superior Limpa * * * */
 .conteudo-principal {
     display: flex;
@@ -265,7 +255,6 @@ body {
     justify-content: center;
     flex-shrink: 0;
 }
-
 .conteudo-principal .busca .form-pesquisa {
     display: flex;
     align-items: center;
@@ -275,11 +264,10 @@ body {
     margin-right: auto;
 }
 
-
 .conteudo-principal .busca input[type="text"] {
     width: 100%;
     padding: 10px 14px;
-    font-size: 14px;
+    font-size: 13.5px;
     background-color: #ffffff;
     border: 1px solid #ccc;
     border-radius: 8px;
@@ -292,8 +280,8 @@ body {
 
 .conteudo-principal .busca .btn-pesquisa,
 .conteudo-principal .busca .btn-novo {
-    padding: 10px 18px;
-    font-size: 14px;
+    padding: 10px 16px;
+    font-size: 13px;
     border: none;
     background-color: #163C2B;
     color: #fff;
@@ -311,7 +299,6 @@ body {
 .conteudo-principal .busca .btn-novo:hover {
     opacity: 0.9;
 }
-
 .conteudo-principal .busca .btn-secundario-header {
     background-color: #f4f6f5;
     color: #163C2B;
@@ -364,7 +351,6 @@ body {
     background-color: #d93025;
     border-radius: 50%;
 }
-
 .dropdown-notificacoes {
     display: none;
     position: absolute;
@@ -380,7 +366,6 @@ body {
     overflow: hidden;
 }
 
-
 .dropdown-notificacoes.ativo {
     display: block;
 }
@@ -395,7 +380,7 @@ body {
 }
 
 .dropdown-topo h4 {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: #163C2B;
 }
 
@@ -403,7 +388,7 @@ body {
     background: transparent;
     border: none;
     color: #163C2B;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: bold;
     cursor: pointer;
     text-decoration: underline;
@@ -431,24 +416,24 @@ body {
 
 .lista-notificacoes li strong {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #163C2B;
     margin-bottom: 3px;
 }
 
 .lista-notificacoes li p {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #444;
-    line-height: 1.3;
+    line-height: 1.35;
     margin-bottom: 4px;
 }
 
 .lista-notificacoes li span {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: #888;
 }
 
-/* * * * Área de Dados e Fundo Flutuante Animado (Verde e Amarelo) * * * */
+/* * * * Área de Dados e Fundo Animado Interno (12 Ícones Caindo) * * * */
 .area-dados {
     position: relative;
     flex-grow: 1;
@@ -475,9 +460,10 @@ body {
 
 .area-fundo-animado .forma-flutuante {
     position: absolute;
-    bottom: -90px;
+    top: -90px;
+    bottom: auto;
     color: rgba(22, 60, 43, 0.22);
-    animation: subirFlutuando linear infinite;
+    animation: cairFlutuando linear infinite;
 }
 
 .area-fundo-animado .forma-flutuante svg {
@@ -485,49 +471,31 @@ body {
     stroke-width: 1.8;
 }
 
-.area-fundo-animado .forma-flutuante.f1 {
-    left: 8%;
-    animation-duration: 18s;
-    animation-delay: 0s;
+@keyframes cairFlutuando {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    12%  { opacity: 1; }
+    88%  { opacity: 1; }
+    100% { transform: translateY(115dvh) rotate(-25deg); opacity: 0; }
 }
 
-.area-fundo-animado .forma-flutuante.f2 {
-    left: 24%;
-    animation-duration: 22s;
-    animation-delay: 3s;
-    color: rgba(212, 175, 55, 0.36);
-}
-
-.area-fundo-animado .forma-flutuante.f3 {
-    left: 44%;
-    animation-duration: 16s;
-    animation-delay: 6s;
-}
-
-.area-fundo-animado .forma-flutuante.f4 {
-    left: 63%;
-    animation-duration: 24s;
-    animation-delay: 1s;
-    color: rgba(22, 60, 43, 0.20);
-}
-
-.area-fundo-animado .forma-flutuante.f5 {
-    left: 79%;
-    animation-duration: 19s;
-    animation-delay: 4s;
-    color: rgba(212, 175, 55, 0.38);
-}
-
-.area-fundo-animado .forma-flutuante.f6 {
-    left: 91%;
-    animation-duration: 21s;
-    animation-delay: 7s;
-    color: rgba(212, 175, 55, 0.30);
-}
+.area-fundo-animado .forma-flutuante.f1  { left: 4%;  animation-duration: 17s; animation-delay: 0s; }
+.area-fundo-animado .forma-flutuante.f2  { left: 13%; animation-duration: 21s; animation-delay: -5s;  color: rgba(212, 175, 55, 0.38); }
+.area-fundo-animado .forma-flutuante.f3  { left: 22%; animation-duration: 15s; animation-delay: -10s; }
+.area-fundo-animado .forma-flutuante.f4  { left: 31%; animation-duration: 23s; animation-delay: -3s;  color: rgba(22, 60, 43, 0.20); }
+.area-fundo-animado .forma-flutuante.f5  { left: 40%; animation-duration: 18s; animation-delay: -12s; color: rgba(212, 175, 55, 0.38); }
+.area-fundo-animado .forma-flutuante.f6  { left: 49%; animation-duration: 20s; animation-delay: -7s; }
+.area-fundo-animado .forma-flutuante.f7  { left: 58%; animation-duration: 16s; animation-delay: -2s;  color: rgba(212, 175, 55, 0.35); }
+.area-fundo-animado .forma-flutuante.f8  { left: 67%; animation-duration: 22s; animation-delay: -14s; }
+.area-fundo-animado .forma-flutuante.f9  { left: 76%; animation-duration: 19s; animation-delay: -6s;  color: rgba(212, 175, 55, 0.38); }
+.area-fundo-animado .forma-flutuante.f10 { left: 84%; animation-duration: 24s; animation-delay: -9s;  color: rgba(22, 60, 43, 0.20); }
+.area-fundo-animado .forma-flutuante.f11 { left: 91%; animation-duration: 17s; animation-delay: -4s;  color: rgba(212, 175, 55, 0.34); }
+.area-fundo-animado .forma-flutuante.f12 { left: 96%; animation-duration: 20s; animation-delay: -11s; }
 
 .area-fundo-animado .forma-flutuante.f2 svg,
 .area-fundo-animado .forma-flutuante.f5 svg,
-.area-fundo-animado .forma-flutuante.f6 svg {
+.area-fundo-animado .forma-flutuante.f7 svg,
+.area-fundo-animado .forma-flutuante.f9 svg,
+.area-fundo-animado .forma-flutuante.f11 svg {
     fill: rgba(212, 175, 55, 0.12);
 }
 
@@ -537,7 +505,7 @@ body {
 }
 
 .area-dados .cabecalho-boas-vindas h6 {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #666;
     font-weight: normal;
     text-transform: capitalize;
@@ -545,20 +513,20 @@ body {
 }
 
 .area-dados .cabecalho-boas-vindas h2 {
-    font-size: 1.8rem;
+    font-size: 1.65rem;
     color: #163C2B;
     margin-bottom: 6px;
 }
 
 .area-dados .cabecalho-boas-vindas p {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: #555;
 }
 
 .cards-resumo {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    gap: 18px;
     margin-bottom: 30px;
     width: 100%;
 }
@@ -568,7 +536,7 @@ body {
     border: 1px solid #e0e0e0;
     border-left: 5px solid #163C2B;
     border-radius: 12px;
-    padding: 20px;
+    padding: 18px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     display: flex;
     flex-direction: column;
@@ -587,12 +555,12 @@ body {
     align-items: center;
     justify-content: space-between;
     color: #555;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 
 .cards-resumo .card-icone {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 8px;
     background-color: rgba(22, 60, 43, 0.1);
     color: #163C2B;
@@ -608,12 +576,12 @@ body {
 }
 
 .cards-resumo .card h3 {
-    font-size: 1.75rem;
+    font-size: 1.55rem;
     color: #163C2B;
 }
 
 .cards-resumo .card-detalhe {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     color: #777;
 }
 
@@ -628,7 +596,7 @@ body {
 .card-pedidos-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 7px;
     margin: 2px 0;
 }
 
@@ -646,15 +614,16 @@ body {
 }
 
 .pedido-periodo-item .periodo-tag {
-    font-size: 0.7rem;
+    font-size: 0.66rem;
     color: #555;
 }
 
 .pedido-periodo-item strong {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     color: #163C2B;
     line-height: 1.2;
 }
+
 .card-alertas-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -669,7 +638,6 @@ body {
 .pedido-periodo-item strong.valor-alerta-zerado {
     color: #a51d24;
 }
-
 
 /* * * * Seção Tabelas (Home, Gestão, Movimentações e Balanço) * * * */
 .secao-tabela {
@@ -690,20 +658,20 @@ body {
 }
 
 .cabecalho-secao h2 {
-    font-size: 1.3rem;
+    font-size: 1.22rem;
     color: #163C2B;
     margin-bottom: 4px;
 }
 
 .cabecalho-secao p {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #666;
 }
 
 .cabecalho-secao .link-ver-tudo {
     color: #163C2B;
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     font-weight: bold;
     padding: 8px 14px;
     border-radius: 8px;
@@ -726,19 +694,19 @@ body {
     min-width: 720px;
     border-collapse: collapse;
     text-align: left;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
 }
 
 .tabela-acervo thead th {
     background-color: #f4f6f5;
     color: #163C2B;
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-bottom: 2px solid #dce3df;
     font-weight: bold;
 }
 
 .tabela-acervo tbody td {
-    padding: 14px 16px;
+    padding: 13px 14px;
     border-bottom: 1px solid #eee;
     color: #333;
 }
@@ -755,7 +723,7 @@ body {
     display: inline-block;
     padding: 4px 10px;
     border-radius: 20px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: bold;
     white-space: nowrap;
 }
@@ -774,6 +742,7 @@ body {
     background-color: rgba(217, 48, 37, 0.12);
     color: #d93025;
 }
+
 .status.edicao-preto {
     background-color: #eceeed;
     color: #1a1a1a;
@@ -791,13 +760,13 @@ body {
 }
 
 .topo-acervo h2 {
-    font-size: 1.8rem;
+    font-size: 1.65rem;
     color: #163C2B;
     margin-bottom: 4px;
 }
 
 .topo-acervo p {
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     color: #555;
 }
 
@@ -808,12 +777,12 @@ body {
 }
 
 .btn-filtro {
-    padding: 8px 16px;
+    padding: 8px 15px;
     border: 1px solid #163C2B;
     background-color: #fff;
     color: #163C2B;
     border-radius: 20px;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -832,18 +801,6 @@ body {
     gap: 22px;
 }
 
-
-.tag-categoria {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    background-color: #163C2B;
-    color: #fff;
-    font-size: 0.72rem;
-    padding: 4px 10px;
-    border-radius: 20px;
-}
-
 .card-produto {
     background-color: #fff;
     border: 1px solid #e0e0e0;
@@ -852,7 +809,7 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     display: flex;
     flex-direction: column;
-    height: 410px; /* Altura fixa padronizada para todos os cards */
+    height: 410px;
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -883,13 +840,13 @@ body {
     left: 10px;
     background-color: #163C2B;
     color: #fff;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     padding: 4px 10px;
     border-radius: 20px;
 }
 
 .card-produto-corpo {
-    padding: 16px;
+    padding: 15px;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -908,20 +865,20 @@ body {
 }
 
 .card-produto-corpo h3 {
-    font-size: 1.05rem;
+    font-size: 1rem;
     color: #163C2B;
-    line-height: 1.3;
+    line-height: 1.35;
 }
 
 .card-produto-autor {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #666;
 }
 
 .card-produto-desc {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #555;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 
 .card-produto-rodape {
@@ -934,9 +891,8 @@ body {
     flex-shrink: 0;
 }
 
-
 .card-produto-preco {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: bold;
     color: #163C2B;
 }
@@ -995,13 +951,13 @@ body {
 }
 
 .modal-topo h3 {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     color: #163C2B;
 }
 
 .subtitulo-modal {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #666;
     margin-top: 2px;
 }
@@ -1035,21 +991,22 @@ body {
     grid-template-columns: 1fr 1fr;
     gap: 15px;
 }
+
 .campo-duplo:has(#grupo-estoque-modal[style*="display: none"]) {
     grid-template-columns: 1fr;
 }
 
-
 .campo-grupo label {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #333;
     font-weight: bold;
 }
 
 .campo-grupo input,
-.campo-grupo select {
+.campo-grupo select,
+.campo-grupo textarea {
     padding: 10px 12px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     border: 1px solid #ccc;
     border-radius: 8px;
     outline: none;
@@ -1057,13 +1014,14 @@ body {
 }
 
 .campo-grupo input:focus,
-.campo-grupo select:focus {
+.campo-grupo select:focus,
+.campo-grupo textarea:focus {
     border-color: #163C2B;
 }
 
 .campo-grupo input[type="file"] {
     padding: 8px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     background-color: #f8f9fa;
     cursor: pointer;
 }
@@ -1077,17 +1035,15 @@ body {
     margin-right: 12px;
     cursor: pointer;
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
 }
 
-/* Destaque automático com asterisco vermelho (*) nos campos obrigatórios */
 .campo-grupo:has(input[required], select[required], textarea[required]) > label::after,
 .carrinho-campo:has(input[required], select[required], textarea[required]) > label::after {
     content: " *";
     color: #d93025;
     font-weight: 700;
 }
-
 
 .preview-upload {
     display: flex;
@@ -1112,7 +1068,7 @@ body {
     background: transparent;
     border: none;
     color: #d93025;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: bold;
     cursor: pointer;
     text-decoration: underline;
@@ -1132,7 +1088,7 @@ body {
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
 }
 
 .btn-salvar {
@@ -1142,7 +1098,7 @@ body {
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: bold;
 }
 
@@ -1200,13 +1156,13 @@ body {
 }
 
 .detalhes-info-box h2 {
-    font-size: 1.4rem;
+    font-size: 1.32rem;
     color: #163C2B;
     padding-right: 30px;
 }
 
 .det-subtitulo {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #666;
     margin-top: -6px;
 }
@@ -1221,7 +1177,7 @@ body {
 }
 
 .det-preco {
-    font-size: 1.35rem;
+    font-size: 1.28rem;
     font-weight: bold;
     color: #163C2B;
 }
@@ -1246,7 +1202,7 @@ body {
 
 .venda-box>span {
     display: block;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: #555;
     margin-bottom: 3px;
 }
@@ -1256,13 +1212,13 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     color: #163C2B;
     line-height: 1.25;
 }
 
 .venda-box strong .venda-valor {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: normal;
     color: #444;
 }
@@ -1285,12 +1241,12 @@ body {
 }
 
 .balanco-item-celula span {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: #555;
 }
 
 .balanco-item-celula strong {
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     color: #163C2B;
 }
 
@@ -1320,17 +1276,17 @@ body {
 }
 
 .auditoria-box span {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: #666;
 }
 
 .auditoria-box strong {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #163C2B;
 }
 
 .auditoria-box small {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: #555;
 }
 
@@ -1353,13 +1309,13 @@ body {
 }
 
 .det-historico-topo strong {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #163C2B;
 }
 
 .det-historico-topo input {
     padding: 5px 10px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     border: 1px solid #ccc;
     border-radius: 6px;
     outline: none;
@@ -1375,7 +1331,7 @@ body {
 .tabela-mini-historico {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     text-align: left;
 }
 
@@ -1403,7 +1359,7 @@ body {
     gap: 8px;
     padding-top: 6px;
     border-top: 1px solid #eee;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: #666;
 }
 
@@ -1421,7 +1377,7 @@ body {
     background-color: #ffffff;
     color: #163C2B;
     border-radius: 5px;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: bold;
     cursor: pointer;
 }
@@ -1442,13 +1398,13 @@ body {
     border-left: 3px solid #163C2B;
     padding: 9px 12px;
     border-radius: 0 8px 8px 0;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #444;
 }
 
 .det-obs p {
     margin-top: 3px;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 
 .det-acoes {
@@ -1465,9 +1421,30 @@ body {
     color: #fff;
     border: none;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: bold;
     cursor: pointer;
+}
+.btn-movimentar-acervo {
+    flex: 1;
+    padding: 10px 16px;
+    background-color: #d4af37;
+    color: #163C2B;
+    border: 1px solid #b89427;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-movimentar-acervo:hover {
+    background-color: #c5a028;
 }
 
 .btn-excluir {
@@ -1476,7 +1453,7 @@ body {
     color: #d93025;
     border: 1px solid rgba(217, 48, 37, 0.3);
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: bold;
     cursor: pointer;
 }
@@ -1485,6 +1462,7 @@ body {
     background-color: #d93025;
     color: #fff;
 }
+
 
 /* Modal Exclusão, Paginação e Estado Vazio */
 #modal-confirmar-exclusao {
@@ -1517,12 +1495,12 @@ body {
 }
 
 .modal-exclusao-corpo h3 {
-    font-size: 1.25rem;
+    font-size: 1.18rem;
     color: #222;
 }
 
 .modal-exclusao-corpo p {
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     color: #555;
     line-height: 1.5;
 }
@@ -1546,12 +1524,12 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #444;
 }
 
 .qtd-visor strong {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     color: #d93025;
 }
 
@@ -1566,7 +1544,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: #777;
 }
 
@@ -1575,7 +1553,7 @@ body {
     border: none;
     color: #d93025;
     font-weight: bold;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     cursor: pointer;
     text-decoration: underline;
 }
@@ -1590,7 +1568,7 @@ body {
 .exclusao-acoes button {
     flex: 1;
     padding: 11px 16px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: bold;
     border-radius: 8px;
     cursor: pointer;
@@ -1601,6 +1579,7 @@ body {
     background-color: #d93025;
     color: #fff;
 }
+
 
 .paginacao-container {
     display: flex;
@@ -1614,7 +1593,7 @@ body {
 }
 
 .paginacao-info {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: #555;
 }
 
@@ -1634,7 +1613,7 @@ body {
     background-color: #ffffff;
     color: #163C2B;
     border-radius: 8px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: bold;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1679,14 +1658,14 @@ body {
 }
 
 .estado-vazio h3 {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     color: #163C2B;
 }
 
 .estado-vazio p {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #666;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 
 .btn-limpar-busca {
@@ -1696,10 +1675,11 @@ body {
     color: #ffffff;
     border: none;
     border-radius: 8px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: bold;
     cursor: pointer;
 }
+
 
 /* * * * Página Gestão (gestao.html + Modal Balanço + Aside Direito) * * * */
 body.pagina-gestao {
@@ -1730,12 +1710,12 @@ body.pagina-gestao {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #555;
 }
 
 .cards-lucros .card h3 {
-    font-size: 1.3rem;
+    font-size: 1.24rem;
     color: #163C2B;
 }
 
@@ -1757,13 +1737,13 @@ body.pagina-gestao {
 }
 
 .balanco-lucro {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: bold;
     color: #1e7e34;
 }
 
 .balanco-gasto {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: bold;
     color: #d93025;
 }
@@ -1778,8 +1758,7 @@ body.pagina-gestao {
     overflow: hidden;
 }
 
-
- .modal-balanco-corpo {
+.modal-balanco-corpo {
     padding: 22px 24px;
     flex: 1;
     min-height: 0;
@@ -1788,9 +1767,10 @@ body.pagina-gestao {
     flex-direction: column;
     gap: 18px;
 }
- .modal-balanco-corpo .tabela-container {
+
+.modal-balanco-corpo .tabela-container {
     flex: 1 0 auto;
-    min-height: 0px;
+    min-height: 0;
     overflow-x: auto;
 }
 
@@ -1799,7 +1779,6 @@ body.pagina-gestao {
     top: 0;
     z-index: 2;
 }
-
 
 
 .balanco-controles-topo {
@@ -1850,7 +1829,7 @@ body.pagina-gestao {
 }
 
 .resumo-pill span {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: #555;
 }
 
@@ -1861,7 +1840,7 @@ body.pagina-gestao {
 
 .resumo-pill.periodo strong {
     color: #163C2B;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
 }
 
 .resumo-pill.lucro {
@@ -1870,7 +1849,7 @@ body.pagina-gestao {
 
 .resumo-pill.lucro strong {
     color: #1e7e34;
-    font-size: 1.05rem;
+    font-size: 1rem;
 }
 
 .resumo-pill.gasto {
@@ -1879,7 +1858,7 @@ body.pagina-gestao {
 
 .resumo-pill.gasto strong {
     color: #d93025;
-    font-size: 1.05rem;
+    font-size: 1rem;
 }
 
 .balanco-filtros-barra {
@@ -1894,7 +1873,7 @@ body.pagina-gestao {
     flex: 1;
     min-width: 220px;
     padding: 9px 14px;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     border: 1px solid #ccc;
     border-radius: 8px;
     outline: none;
@@ -1925,7 +1904,7 @@ body.pagina-gestao {
     background-color: #f8f9fa;
     color: #444;
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: bold;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1950,7 +1929,7 @@ body.pagina-gestao {
     padding: 6px 10px;
     border: 1px solid #ccc;
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #163C2B;
     background-color: #ffffff;
     outline: none;
@@ -1969,6 +1948,7 @@ body.pagina-gestao {
     line-height: 1;
     cursor: pointer;
 }
+
 
 .aside-vendidos {
     width: 285px;
@@ -1993,19 +1973,20 @@ body.pagina-gestao {
 }
 
 .aside-vendidos-topo h3 {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     color: #163C2B;
     margin-bottom: 4px;
 }
 
 .aside-vendidos-topo span {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #666;
 }
 
 .aside-vendidos .btn-fechar-menu {
     color: #163C2B;
 }
+
 #btn-historico-mobile {
     display: none;
 }
@@ -2028,7 +2009,6 @@ body.pagina-gestao {
     background-color: #163C2B;
     color: #ffffff;
 }
-
 
 .lista-cards-vendidos {
     display: block;
@@ -2066,7 +2046,7 @@ body.pagina-gestao {
 }
 
 .card-vendido-info strong {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     color: #163C2B;
     white-space: nowrap;
     overflow: hidden;
@@ -2074,12 +2054,12 @@ body.pagina-gestao {
 }
 
 .card-vendido-info span {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: #666;
 }
 
 .card-vendido-valor {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: bold;
     color: #1e7e34;
     background-color: rgba(30, 126, 52, 0.09);
@@ -2088,6 +2068,7 @@ body.pagina-gestao {
     white-space: nowrap;
     flex-shrink: 0;
 }
+
 
 /* * * * Página Vendas / PDV (vendas.html) * * * */
 body.pagina-pdv {
@@ -2129,7 +2110,7 @@ body.pagina-pdv {
 .badge-carrinho {
     background-color: #d4af37;
     color: #163C2B;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: bold;
     padding: 2px 7px;
     border-radius: 12px;
@@ -2160,13 +2141,13 @@ body.pagina-pdv {
 }
 
 .aside-carrinho-topo h3 {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     color: #163C2B;
     margin-bottom: 2px;
 }
 
 .aside-carrinho-topo span {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     color: #666;
 }
 
@@ -2180,7 +2161,7 @@ body.pagina-pdv {
     background: transparent;
     border: 1px solid #d93025;
     color: #d93025;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: bold;
     padding: 4px 9px;
     border-radius: 6px;
@@ -2211,7 +2192,7 @@ body.pagina-pdv {
     text-align: center;
     padding: 24px 12px;
     color: #777;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     line-height: 1.5;
     display: flex;
     flex-direction: column;
@@ -2238,9 +2219,9 @@ body.pagina-pdv {
 }
 
 .item-carrinho-topo strong {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #163C2B;
-    line-height: 1.3;
+    line-height: 1.35;
 }
 
 .btn-remover-item-carrinho {
@@ -2284,14 +2265,14 @@ body.pagina-pdv {
 }
 
 .controle-qtd-pdv span {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: bold;
     min-width: 18px;
     text-align: center;
 }
 
 .item-carrinho-subtotal {
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     font-weight: bold;
     color: #1e7e34;
 }
@@ -2313,7 +2294,7 @@ body.pagina-pdv {
 }
 
 .carrinho-campo label {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: bold;
     color: #444;
 }
@@ -2323,7 +2304,7 @@ body.pagina-pdv {
     padding: 8px 10px;
     border: 1px solid #ccc;
     border-radius: 8px;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     background-color: #ffffff;
     outline: none;
     width: 100%;
@@ -2342,7 +2323,7 @@ body.pagina-pdv {
     background-color: rgba(212, 175, 55, 0.16);
     padding: 7px 10px;
     border-radius: 8px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #163C2B;
 }
 
@@ -2351,12 +2332,12 @@ body.pagina-pdv {
     justify-content: space-between;
     align-items: center;
     padding-top: 4px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: #163C2B;
 }
 
 .carrinho-total-linha strong {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     color: #1e7e34;
 }
 
@@ -2367,7 +2348,7 @@ body.pagina-pdv {
     color: #ffffff;
     border: none;
     border-radius: 10px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: bold;
     cursor: pointer;
 }
@@ -2402,7 +2383,7 @@ body.pagina-pdv {
 }
 
 .comprovante-data {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #666;
 }
 
@@ -2415,7 +2396,7 @@ body.pagina-pdv {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
 }
 
 .comp-linha {
@@ -2433,7 +2414,7 @@ body.pagina-pdv {
 
 .comprovante-resumo {
     width: 100%;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #163C2B;
     display: flex;
     flex-direction: column;
@@ -2442,6 +2423,7 @@ body.pagina-pdv {
     background-color: #f4f6f5;
     border-radius: 8px;
 }
+
 
 /* * * * Página Movimentações (movimentacoes.html) * * * */
 .filtros-mov-barra {
@@ -2461,7 +2443,7 @@ body.pagina-pdv {
 }
 
 .filtro-periodo-mov label {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: bold;
     color: #163C2B;
 }
@@ -2470,7 +2452,7 @@ body.pagina-pdv {
     padding: 6px 10px;
     border: 1px solid #ccc;
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #163C2B;
     background-color: #ffffff;
     outline: none;
@@ -2517,12 +2499,12 @@ body.pagina-pdv {
 .mov-item-info strong {
     display: block;
     color: #163C2B;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
 }
 
 .mov-item-info span {
     display: block;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: #666;
 }
 
@@ -2569,7 +2551,7 @@ body.pagina-pdv {
 }
 
 .mov-modal-produto-texto h4 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: #163C2B;
     margin-top: 5px;
 }
@@ -2585,18 +2567,20 @@ body.pagina-pdv {
 }
 
 .mov-detalhe-box span {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: #666;
 }
 
 .mov-detalhe-box strong {
-    font-size: 1rem;
+    font-size: 0.96rem;
     color: #163C2B;
 }
 
 .mov-estoque-pill {
     justify-content: center;
     min-width: 155px;
+    align-items: center;
+    text-align: center;
     border-left: 4px solid #163C2B;
 }
 
@@ -2611,7 +2595,7 @@ body.pagina-pdv {
 }
 
 .mov-adicionar-box label {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: bold;
     color: #163C2B;
 }
@@ -2652,7 +2636,7 @@ body.pagina-pdv {
     width: 84px;
     height: 46px;
     text-align: center;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: bold;
     color: #163C2B;
     border: 2px solid #163C2B;
@@ -2663,8 +2647,9 @@ body.pagina-pdv {
 .btn-confirmar-mov {
     width: 100%;
     padding: 13px 20px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
 }
+
 .mov-botoes-acoes {
     width: 100%;
     display: flex;
@@ -2675,7 +2660,7 @@ body.pagina-pdv {
 .mov-botoes-acoes .btn-excluir {
     flex: 1;
     padding: 12px 14px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     white-space: nowrap;
 }
 
@@ -2683,7 +2668,7 @@ body.pagina-pdv {
     flex: 2.2;
     width: auto;
     padding: 12px 16px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
 }
 
 .mov-feedback-sucesso {
@@ -2693,9 +2678,10 @@ body.pagina-pdv {
     background-color: rgba(30, 126, 52, 0.14);
     border: 1px solid rgba(30, 126, 52, 0.35);
     color: #1e7e34;
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     font-weight: bold;
 }
+
 .mov-feedback-sucesso.erro {
     background-color: rgba(217, 48, 37, 0.12);
     border-color: rgba(217, 48, 37, 0.35);
@@ -2752,7 +2738,6 @@ body.pagina-login {
 }
 
 @keyframes pulsarBrilho {
-
     0%,
     100% {
         transform: translate(-50%, -50%) scale(0.95);
@@ -2764,71 +2749,7 @@ body.pagina-login {
         opacity: 1;
     }
 }
-/* ==========================================================================
-   1. FUNDO ANIMADO DAS PÁGINAS INTERNAS (12 Ícones Caindo em Verde e Amarelo)
-   ========================================================================== */
-.area-fundo-animado {
-    position: fixed;
-    top: 85px;
-    left: 250px;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 1;
-}
 
-.area-fundo-animado .forma-flutuante {
-    position: absolute;
-    top: -90px;
-    bottom: auto;
-    color: rgba(22, 60, 43, 0.22);
-    animation: cairFlutuando linear infinite;
-}
-
-.area-fundo-animado .forma-flutuante svg {
-    fill: rgba(22, 60, 43, 0.06);
-    stroke-width: 1.8;
-}
-
-@keyframes cairFlutuando {
-    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
-    12%  { opacity: 1; }
-    88%  { opacity: 1; }
-    100% { transform: translateY(115dvh) rotate(-25deg); opacity: 0; }
-}
-
-.area-fundo-animado .forma-flutuante.f1  { left: 4%;  animation-duration: 17s; animation-delay: 0s; }
-.area-fundo-animado .forma-flutuante.f2  { left: 13%; animation-duration: 21s; animation-delay: -5s;  color: rgba(212, 175, 55, 0.38); }
-.area-fundo-animado .forma-flutuante.f3  { left: 22%; animation-duration: 15s; animation-delay: -10s; }
-.area-fundo-animado .forma-flutuante.f4  { left: 31%; animation-duration: 23s; animation-delay: -3s;  color: rgba(22, 60, 43, 0.20); }
-.area-fundo-animado .forma-flutuante.f5  { left: 40%; animation-duration: 18s; animation-delay: -12s; color: rgba(212, 175, 55, 0.38); }
-.area-fundo-animado .forma-flutuante.f6  { left: 49%; animation-duration: 20s; animation-delay: -7s; }
-.area-fundo-animado .forma-flutuante.f7  { left: 58%; animation-duration: 16s; animation-delay: -2s;  color: rgba(212, 175, 55, 0.35); }
-.area-fundo-animado .forma-flutuante.f8  { left: 67%; animation-duration: 22s; animation-delay: -14s; }
-.area-fundo-animado .forma-flutuante.f9  { left: 76%; animation-duration: 19s; animation-delay: -6s;  color: rgba(212, 175, 55, 0.38); }
-.area-fundo-animado .forma-flutuante.f10 { left: 84%; animation-duration: 24s; animation-delay: -9s;  color: rgba(22, 60, 43, 0.20); }
-.area-fundo-animado .forma-flutuante.f11 { left: 91%; animation-duration: 17s; animation-delay: -4s;  color: rgba(212, 175, 55, 0.34); }
-.area-fundo-animado .forma-flutuante.f12 { left: 96%; animation-duration: 20s; animation-delay: -11s; }
-
-.area-fundo-animado .forma-flutuante.f2 svg,
-.area-fundo-animado .forma-flutuante.f5 svg,
-.area-fundo-animado .forma-flutuante.f7 svg,
-.area-fundo-animado .forma-flutuante.f9 svg,
-.area-fundo-animado .forma-flutuante.f11 svg {
-    fill: rgba(212, 175, 55, 0.12);
-}
-
-@media (max-width: 850px) {
-    .area-fundo-animado {
-        left: 0;
-        top: 75px;
-    }
-}
-
-/* ==========================================================================
-   2. FUNDO ANIMADO DA TELA DE LOGIN (6 Ícones Subindo em Dourado e Branco)
-   ========================================================================== */
 .login-fundo-animado .forma-flutuante {
     position: absolute;
     bottom: -80px;
@@ -2895,7 +2816,6 @@ body.pagina-login {
     }
 }
 
-
 .login-container {
     position: relative;
     z-index: 2;
@@ -2950,12 +2870,12 @@ body.pagina-login {
 }
 
 .login-cabecalho h1 {
-    font-size: 2rem;
+    font-size: 1.85rem;
     color: #163C2B;
 }
 
 .login-cabecalho p {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #666;
 }
 
@@ -2969,7 +2889,7 @@ body.pagina-login {
     background-color: rgba(217, 48, 37, 0.1);
     border-left: 4px solid #d93025;
     color: #b71c1c;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     padding: 10px 12px;
     border-radius: 6px;
 }
@@ -2991,7 +2911,7 @@ body.pagina-login {
 .input-com-icone input {
     width: 100%;
     padding: 11px 38px 11px 38px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     border: 1px solid #ccc;
     border-radius: 10px;
     background-color: #f9fbfa;
@@ -3041,7 +2961,7 @@ body.pagina-login {
     color: #ffffff;
     border: none;
     border-radius: 10px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: bold;
     cursor: pointer;
     display: flex;
@@ -3061,11 +2981,12 @@ body.pagina-login {
     text-align: center;
     padding-top: 12px;
     border-top: 1px solid #eee;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: #888;
 }
 
-/* * * * Overlay e Responsividade Geral * * * */
+
+/* * * * Overlay, Modal Global de Avisos e Responsividade Geral * * * */
 .overlay {
     display: none;
     position: fixed;
@@ -3076,6 +2997,29 @@ body.pagina-login {
 
 .overlay.ativo {
     display: block;
+}
+
+#modal-aviso-sistema {
+    z-index: 1500;
+}
+
+.modal-aviso-card {
+    max-width: 410px;
+    border-top: 6px solid #d4af37;
+}
+
+.modal-aviso-card.tipo-erro {
+    border-top-color: #d93025;
+}
+
+.modal-aviso-card .icone-alerta-exclusao {
+    background-color: rgba(212, 175, 55, 0.16);
+    color: #9e6c00;
+}
+
+.modal-aviso-card.tipo-erro .icone-alerta-exclusao {
+    background-color: rgba(217, 48, 37, 0.12);
+    color: #d93025;
 }
 
 @media (max-width: 1450px) {
@@ -3131,7 +3075,6 @@ body.pagina-login {
 }
 
 @media (max-width: 850px) {
-
     body,
     body.pagina-gestao,
     body.pagina-pdv {
@@ -3150,9 +3093,12 @@ body.pagina-login {
         transform: translateX(0);
     }
 
-    .btn-fechar-menu,
     .btn-menu-mobile {
         display: flex;
+    }
+
+    .btn-fechar-menu {
+        display: none !important;
     }
 
     .conteudo-principal .busca {
@@ -3175,38 +3121,26 @@ body.pagina-login {
         border-left: none;
     }
 }
+
 @media (max-width: 768px) {
     .modal-balanco-card,
-    .modal-balanco-corpo,
-    .modal-balanco-corpo .tabela-container {
+    .modal-balanco-corpo {
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        overflow-x: hidden !important;
+    }
+
+    .modal-balanco-corpo .tabela-container {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
     }
 
     table#tabela-balanco {
-        width: 100% !important;
-        min-width: 0 !important;
-        table-layout: fixed !important;
-    }
-
-    table#tabela-balanco th:nth-child(n+3),
-    table#tabela-balanco td:nth-child(n+3) {
-        display: none !important;
-    }
-
-    table#tabela-balanco th:nth-child(1),
-    table#tabela-balanco td:nth-child(1) {
-        width: 105px !important;
-    }
-
-    table#tabela-balanco td:nth-child(2) {
-        white-space: normal !important;
-        word-break: break-word !important;
+        min-width: 620px !important;
+        width: 100%;
     }
 }
-
 
 @media (max-width: 720px) {
     .detalhes-layout {
@@ -3219,9 +3153,7 @@ body.pagina-login {
     }
 }
 
-
 @media (max-width: 600px) {
-
     .cards-resumo,
     .cards-lucros {
         grid-template-columns: 1fr;
@@ -3253,17 +3185,18 @@ body.pagina-login {
     }
 
     .area-dados .cabecalho-boas-vindas h2 {
-        font-size: 1.4rem;
+        font-size: 1.35rem;
     }
 
     .secao-tabela {
         padding: 16px;
     }
 
-    .dropdown-notificacoes { 
-        left: -45px; 
-        right: auto; 
-        width: 280px; }
+    .dropdown-notificacoes {
+        left: -45px;
+        right: auto;
+        width: 280px;
+    }
 
     .paginacao-container {
         flex-direction: column;
@@ -3280,7 +3213,7 @@ body.pagina-login {
         min-width: 34px;
         height: 34px;
         padding: 0 10px;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
     }
 
     .balanco-datas-grupo,
@@ -3315,9 +3248,31 @@ body.pagina-login {
     .det-auditoria-grid {
         grid-template-columns: 1fr;
     }
+
     .grid-acervo,
     #grid-pdv {
         grid-template-columns: 1fr;
+    }
+        .mov-modal-produto-topo {
+        flex-direction: column;
+    }
+
+    .mov-modal-produto,
+    .mov-estoque-pill {
+        width: 100%;
+    }
+    
+    .det-historico-topo {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    }
+
+    .det-historico-topo input {
+        width: 100%;
+        min-width: 0;
+        text-align: center;
     }
 }
 
@@ -3331,7 +3286,7 @@ body.pagina-login {
     }
 
     .login-cabecalho h1 {
-        font-size: 1.7rem;
+        font-size: 1.65rem;
     }
 }
 
@@ -3340,38 +3295,3 @@ body.pagina-login {
         flex-direction: column-reverse;
     }
 }
-
-
-
-
-
-
-
-
-/* ==========================================================================
-   MODAL GLOBAL DE AVISOS DO SISTEMA (Substitui o alert() padrão)
-   ========================================================================== */
-#modal-aviso-sistema {
-    z-index: 1500;
-}
-
-.modal-aviso-card {
-    max-width: 410px;
-    border-top: 6px solid #d4af37;
-}
-
-.modal-aviso-card.tipo-erro {
-    border-top-color: #d93025;
-}
-
-.modal-aviso-card .icone-alerta-exclusao {
-    background-color: rgba(212, 175, 55, 0.16);
-    color: #9e6c00;
-}
-
-.modal-aviso-card.tipo-erro .icone-alerta-exclusao {
-    background-color: rgba(217, 48, 37, 0.12);
-    color: #d93025;
-}
-
-
