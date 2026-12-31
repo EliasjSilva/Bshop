@@ -3295,3 +3295,114 @@ body.pagina-login {
         flex-direction: column-reverse;
     }
 }
+
+
+/* * * * Banner Centralizado de Carregamento Lento * * * */
+.banner-carregando-topo {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #163C2B;
+    color: #ffffff;
+    border: 2px solid #d4af37;
+    border-radius: 12px;
+    padding: 12px 20px 15px 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    z-index: 999999;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 280px;
+    max-width: 90vw;
+    overflow: hidden;
+    animation: surgirBannerTopo 0.25s ease;
+}
+
+.banner-carregando-topo.ativo {
+    display: flex;
+}
+
+@keyframes surgirBannerTopo {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -14px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+.banner-carregando-conteudo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    font-weight: bold;
+}
+
+.spinner-dourado {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(212, 175, 55, 0.25);
+    border-top-color: #d4af37;
+    border-radius: 50%;
+    animation: girarSpinner 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes girarSpinner {
+    to { transform: rotate(360deg); }
+}
+
+.banner-barra-trilha {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.banner-barra-dourada {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #d4af37, #fff1a8, #d4af37);
+    background-size: 200% 100%;
+    transition: width 0.35s ease;
+    animation: moverBrilhoBarra 1.2s linear infinite;
+}
+
+.banner-carregando-topo.ativo .banner-barra-dourada {
+    width: 85%;
+}
+
+@keyframes moverBrilhoBarra {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+
+
+/* * * * Fundo Escuro Transparente da Página Durante o Load * * * */
+.backdrop-carregando-pagina {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 999998;
+    animation: surgirBackdropLoad 0.2s ease;
+}
+
+.backdrop-carregando-pagina.ativo {
+    display: block;
+}
+
+@keyframes surgirBackdropLoad {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

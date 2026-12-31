@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Shopping{% endblock %}</title>
   <link rel="icon" type="image/png" href="{% static 'book/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'book/styles.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'book/styles.css' %}?v=5">
 </head>
 <body class="{% block body_class %}{% endblock %}">
 
@@ -159,6 +159,6 @@
         {% endfor %}
     {% endif %}
 
-    <script src="{% static 'book/javascripts.js' %}?v=4"></script>
+    <script src="{% static 'book/javascripts.js' %}?v=5" defer></script>
 </body>
 </html>

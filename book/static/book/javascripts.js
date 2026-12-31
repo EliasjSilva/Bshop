@@ -2640,3 +2640,101 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
+
+// ==========================================
+// 13. BANNER CENTRALIZADO DE CARREGAMENTO LENTO
+// ==========================================
+function iniciarMonitorCarregamento() {
+    if (!document.body || document.querySelector(".banner-carregando-topo")) return;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "backdrop-carregando-pagina";
+
+    const banner = document.createElement("div");
+    banner.className = "banner-carregando-topo";
+    banner.innerHTML = `
+        <div class="banner-carregando-conteudo">
+            <div class="spinner-dourado"></div>
+            <span>Carregando informações, aguarde...</span>
+        </div>
+        <div class="banner-barra-trilha">
+            <div class="banner-barra-dourada"></div>
+        </div>
+    `;
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(banner);
+    const barraInterna = banner.querySelector(".banner-barra-dourada");
+
+    let timerAtraso = null;
+    let requisicoesAtivas = 0;
+
+    function iniciarEspera() {
+        requisicoesAtivas++;
+        if (timerAtraso) return;
+        timerAtraso = setTimeout(() => {
+            backdrop.classList.add("ativo");
+            banner.classList.add("ativo");
+        }, 400);
+    }
+
+    function finalizarEspera() {
+        requisicoesAtivas = Math.max(0, requisicoesAtivas - 1);
+        if (requisicoesAtivas > 0) return;
+
+        clearTimeout(timerAtraso);
+        timerAtraso = null;
+        if (barraInterna) barraInterna.style.width = "100%";
+        setTimeout(() => {
+            backdrop.classList.remove("ativo");
+            banner.classList.remove("ativo");
+            if (barraInterna) barraInterna.style.removeProperty("width");
+        }, 200);
+    }
+
+    // 1. Intercepta requisições fetch (Vendas PDV e Movimentações)
+    const fetchOriginal = window.fetch;
+    window.fetch = async function (...args) {
+        iniciarEspera();
+        try {
+            return await fetchOriginal.apply(this, args);
+        } finally {
+            finalizarEspera();
+        }
+    };
+
+    // 2. Intercepta envio de formulários (Login, Cadastro/Edição de Artigo)
+    document.addEventListener("submit", (e) => {
+        if (e.defaultPrevented) return;
+        const btnSubmit = e.target.querySelector('button[type="submit"]');
+        if (btnSubmit) {
+            btnSubmit.disabled = true;
+            btnSubmit.dataset.textoOriginal = btnSubmit.textContent;
+            btnSubmit.textContent = "Salvando...";
+        }
+        iniciarEspera();
+    });
+
+    // 3. Intercepta cliques em links de navegação do sistema
+    document.addEventListener("click", (e) => {
+        const link = e.target.closest("a[href]");
+        if (!link) return;
+        const href = link.getAttribute("href");
+        if (href && !href.startsWith("#") && !href.startsWith("javascript:") && link.target !== "_blank") {
+            iniciarEspera();
+        }
+    });
+
+    // Limpa caso o usuário volte pelo botão "Voltar" do navegador
+    window.addEventListener("pageshow", () => {
+        requisicoesAtivas = 0;
+        finalizarEspera();
+    });
+}
+
+if (document.body) {
+    iniciarMonitorCarregamento();
+} else {
+    document.addEventListener("DOMContentLoaded", iniciarMonitorCarregamento);
+}
