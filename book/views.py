@@ -67,6 +67,8 @@ def _validar_dados_produto(titulo, categoria, autor, preco_str, estoque_str=None
             return None, None, 'Informe uma quantidade válida para o estoque.'
 
     return preco, estoque, None
+
+
 def _processar_cadastro_produto(request):
     titulo = request.POST.get('titulo', '').strip()
     categoria = request.POST.get('categoria', 'Livro').strip()
@@ -106,11 +108,13 @@ def _processar_cadastro_produto(request):
             produto=produto,
             responsavel=request.user,
             acao='Adição',
+            origem=origem,
             quantidade_texto=f'+{estoque} un. ({origem})',
             valor_unitario=produto.preco,
         )
 
     return produto, None
+
 
 
 @login_required
@@ -190,20 +194,28 @@ def acervo(request):
                 faturamento += i.subtotal
 
         total_entrou = 0
+        total_baixado = 0
         for mov in p.movimentacoes.all():
             if mov.acao == 'Adição':
                 match = re.search(r'\+(\d+)', mov.quantidade_texto)
                 if match:
                     total_entrou += int(match.group(1))
+            elif mov.acao == 'Exclusão':
+                match = re.search(r'-(\d+)', mov.quantidade_texto)
+                if match:
+                    total_baixado += int(match.group(1))
+
+        total_entrou_liquido = max(0, total_entrou - total_baixado)
         if total_entrou == 0:
-            total_entrou = p.estoque + total_saiu
+            total_entrou_liquido = p.estoque + total_saiu
+
 
         produtos_detalhados.append({
             'obj': p,
             'venda_1d': venda_1d,
             'venda_7d': venda_7d,
             'venda_30d': venda_30d,
-            'total_entrou': total_entrou,
+            'total_entrou': total_entrou_liquido,
             'total_saiu': total_saiu,
             'lucro': faturamento,
         })
@@ -466,6 +478,8 @@ def finalizar_venda(request):
         'vendedor': request.user.username,
         'estoques': estoques_atualizados,
     })
+
+
 @login_required
 def gestao(request):
     agora = timezone.now()
@@ -480,7 +494,9 @@ def gestao(request):
     fluxo = []
     gasto_total = Decimal('0.00')
 
-    for venda in Venda.objects.prefetch_related('itens__produto').select_related('vendedor').all():
+    vendas_fluxo_qs = Venda.objects.prefetch_related('itens__produto').select_related('vendedor').all()
+
+    for venda in vendas_fluxo_qs:
         itens_lista = list(venda.itens.all())
         if not itens_lista:
             continue
@@ -516,7 +532,7 @@ def gestao(request):
         valor = preco_historico * qtd
         valor_atual_ref = mov.produto.preco * qtd
         preco_alterado = (mov.valor_unitario is not None and mov.valor_unitario != mov.produto.preco)
-        is_doacao = '(Doação)' in mov.quantidade_texto
+        is_doacao = ('(Doação)' in mov.quantidade_texto) or (mov.origem == 'Doação')
 
         if not is_doacao:
             gasto_total += valor
@@ -540,7 +556,7 @@ def gestao(request):
     fluxo.sort(key=lambda x: x['data_hora'], reverse=True)
 
     ultimos_vendidos_lista = []
-    for venda in Venda.objects.prefetch_related('itens__produto').select_related('vendedor').order_by('-data_hora')[:10]:
+    for venda in vendas_fluxo_qs.order_by('-data_hora')[:10]:
         itens_v = list(venda.itens.all())
         if not itens_v:
             continue
@@ -565,7 +581,6 @@ def gestao(request):
             'itens_str': itens_str,
         })
 
-
     contexto = {
         'lucro_total': somar_lucro_vendas(),
         'gasto_total': gasto_total,
@@ -575,9 +590,10 @@ def gestao(request):
         'lucro_90d': somar_lucro_vendas(90),
         'fluxo_movimentacoes': fluxo,
         'ultimos_vendidos': ultimos_vendidos_lista,
-        'historico_vendas': Venda.objects.prefetch_related('itens__produto').select_related('vendedor').all(),
+        'historico_vendas': vendas_fluxo_qs,
     }
     return render(request, 'book/gestao.html', contexto)
+
 
 
 @login_required
@@ -617,6 +633,7 @@ def adicionar_estoque_mov(request):
             produto=produto,
             responsavel=request.user,
             acao='Adição',
+            origem=origem,
             quantidade_texto=qtd_texto,
             valor_unitario=produto.preco,
         )
@@ -629,6 +646,7 @@ def adicionar_estoque_mov(request):
         'responsavel': request.user.username,
         'qtd_texto': qtd_texto,
     })
+
 
 finalizar_venda_pdv = finalizar_venda
 editar_produto_acervo = editar_produto

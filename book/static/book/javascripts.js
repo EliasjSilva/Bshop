@@ -334,17 +334,32 @@ const imgPreview = document.getElementById("preview-imagem");
 const btnRemoverFoto = document.getElementById("btn-remover-foto");
 let imagemCarregadaBase64 = "";
 
-function limparFotoUpload() {
+function definirFlagRemoverImagem(valor) {
+    const formAc = document.getElementById("form-adicionar-acervo");
+    if (!formAc) return;
+    let inputRemover = formAc.querySelector('input[name="remover_imagem"]');
+    if (!inputRemover) {
+        inputRemover = document.createElement("input");
+        inputRemover.type = "hidden";
+        inputRemover.name = "remover_imagem";
+        formAc.appendChild(inputRemover);
+    }
+    inputRemover.value = valor ? "true" : "false";
+}
+
+function limparFotoUpload(marcarRemocao = false) {
     imagemCarregadaBase64 = "";
     if (inputArquivo) inputArquivo.value = "";
     if (imgPreview) imgPreview.src = "";
     if (boxPreview) boxPreview.style.display = "none";
+    definirFlagRemoverImagem(marcarRemocao);
 }
 
 if (inputArquivo) {
     inputArquivo.addEventListener("change", (e) => {
         const arquivo = e.target.files[0];
         if (!arquivo) return;
+        definirFlagRemoverImagem(false);
         const leitor = new FileReader();
         leitor.onload = (evento) => {
             imagemCarregadaBase64 = evento.target.result;
@@ -355,7 +370,10 @@ if (inputArquivo) {
     });
 }
 
-if (btnRemoverFoto) btnRemoverFoto.addEventListener("click", limparFotoUpload);
+if (btnRemoverFoto) {
+    btnRemoverFoto.addEventListener("click", () => limparFotoUpload(true));
+}
+
 function fecharModalCadastro() {
     if (!modalAdicionar) return;
     modalAdicionar.classList.remove("ativo");
@@ -374,6 +392,10 @@ if (btnAbrirModal && modalAdicionar) {
     btnAbrirModal.addEventListener("click", () => {
         const grupoEstoque = document.getElementById("grupo-estoque-modal");
         if (grupoEstoque) grupoEstoque.style.display = "";
+        
+        const inputEstoque = document.getElementById("item-estoque");
+        if (inputEstoque) inputEstoque.value = "1";
+        
         modalAdicionar.classList.add("ativo");
     });
 }
@@ -384,6 +406,7 @@ if (modalAdicionar) {
         if (e.target === modalAdicionar) fecharModalCadastro();
     });
 }
+
 // ==========================================
 // 4.1 TABELA E BUSCA DA HOME (Exclusivo #tabela-home)
 // ==========================================
@@ -915,6 +938,8 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
     const elTotalGasto = document.getElementById("total-gasto-periodo");
     const elTextoPeriodo = document.getElementById("texto-periodo-balanco");
 
+    const ITENS_POR_PAGINA_BALANCO = 10;
+    let paginaAtualBalanco = 1;
     let catBalancoAtual = "Tudo";
     let tipoBalancoAtual = "Todos";
     const isoHoje = obterDataLocalISO();
@@ -959,20 +984,28 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
         tipoBalancoAtual = "Todos";
         botoesCatBalanco.forEach((b) => b.classList.toggle("ativo", b.getAttribute("data-cat-balanco") === "Tudo"));
         botoesTipoBalanco.forEach((b) => b.classList.toggle("ativo", b.getAttribute("data-tipo-balanco") === "Todos"));
-        filtrarTabelaBalanco();
+        filtrarTabelaBalanco(true);
     });
     tabelaBalanco.parentElement.insertAdjacentElement("afterend", vazioBalancoBox);
 
-    function filtrarTabelaBalanco() {
+    const paginacaoBalancoContainer = document.createElement("div");
+    paginacaoBalancoContainer.className = "paginacao-container";
+    vazioBalancoBox.insertAdjacentElement("afterend", paginacaoBalancoContainer);
+
+    function filtrarTabelaBalanco(resetarPagina = true) {
+        if (resetarPagina) paginaAtualBalanco = 1;
+
         const termo = inputBuscaBalanco ? inputBuscaBalanco.value : "";
         const dtIni = inputDataInicio ? inputDataInicio.value : "";
         const dtFim = inputDataFim ? inputDataFim.value : "";
-        const linhas = Array.from(tbodyBalanco.querySelectorAll("tr"));
+        const todasLinhas = Array.from(tbodyBalanco.querySelectorAll("tr"));
 
         if (elTextoPeriodo) elTextoPeriodo.textContent = calcularTextoPeriodo(dtIni, dtFim);
 
-        let somaLucros = 0, somaGastos = 0, visiveis = 0;
-        linhas.forEach((linha) => {
+        let somaLucros = 0;
+        let somaGastos = 0;
+
+        const linhasFiltradas = todasLinhas.filter((linha) => {
             const cat = linha.getAttribute("data-categoria");
             const tipo = linha.getAttribute("data-tipo");
             const iso = linha.getAttribute("data-iso") || "";
@@ -984,9 +1017,7 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
             const bateBusca = correspondeBusca(linha.textContent, termo, valorNum);
 
             const mostrar = bateCat && bateTipo && bateIntervalo && bateBusca;
-            linha.style.display = mostrar ? "" : "none";
             if (mostrar) {
-                visiveis++;
                 const textoLinha = normalizarTexto(linha.textContent);
                 const isDoacao = linha.getAttribute("data-doacao") === "true" || textoLinha.includes("(doacao)");
 
@@ -996,25 +1027,47 @@ if (btnAbrirBalanco && modalBalanco && tabelaBalanco) {
                     somaGastos += valorNum;
                 }
             }
+            return mostrar;
         });
+
+        const totalPaginas = Math.max(1, Math.ceil(linhasFiltradas.length / ITENS_POR_PAGINA_BALANCO));
+        if (paginaAtualBalanco > totalPaginas) paginaAtualBalanco = totalPaginas;
+
+        const inicio = (paginaAtualBalanco - 1) * ITENS_POR_PAGINA_BALANCO;
+        const fim = inicio + ITENS_POR_PAGINA_BALANCO;
+
+        todasLinhas.forEach((l) => (l.style.display = "none"));
+        linhasFiltradas.slice(inicio, fim).forEach((l) => (l.style.display = ""));
 
         if (elTotalLucro) elTotalLucro.textContent = somaLucros.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
         if (elTotalGasto) elTotalGasto.textContent = somaGastos.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-        vazioBalancoBox.classList.toggle("ativo", visiveis === 0);
+        vazioBalancoBox.classList.toggle("ativo", linhasFiltradas.length === 0);
+
+        renderizarControlesPaginacao(
+            paginacaoBalancoContainer,
+            linhasFiltradas.length,
+            ITENS_POR_PAGINA_BALANCO,
+            paginaAtualBalanco,
+            (novaPag) => {
+                paginaAtualBalanco = novaPag;
+                filtrarTabelaBalanco(false);
+            }
+        );
     }
 
-    function abrirModalBalanco() { filtrarTabelaBalanco(); modalBalanco.classList.add("ativo"); }
+    function abrirModalBalanco() { filtrarTabelaBalanco(true); modalBalanco.classList.add("ativo"); }
     btnAbrirBalanco.addEventListener("click", abrirModalBalanco);
     btnAbrirBalanco.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirModalBalanco(); } });
     if (btnFecharBalanco) btnFecharBalanco.addEventListener("click", () => modalBalanco.classList.remove("ativo"));
     modalBalanco.addEventListener("click", (e) => { if (e.target === modalBalanco) modalBalanco.classList.remove("ativo"); });
 
-    if (inputDataInicio) inputDataInicio.addEventListener("change", () => { if (inputDataFim && inputDataFim.value && inputDataInicio.value > inputDataFim.value) inputDataFim.value = inputDataInicio.value; filtrarTabelaBalanco(); });
-    if (inputDataFim) inputDataFim.addEventListener("change", () => { if (inputDataInicio && inputDataInicio.value && inputDataFim.value < inputDataInicio.value) inputDataInicio.value = inputDataFim.value; filtrarTabelaBalanco(); });
-    botoesCatBalanco.forEach((btn) => btn.addEventListener("click", () => { botoesCatBalanco.forEach((b) => b.classList.remove("ativo")); btn.classList.add("ativo"); catBalancoAtual = btn.getAttribute("data-cat-balanco"); filtrarTabelaBalanco(); }));
-    botoesTipoBalanco.forEach((btn) => btn.addEventListener("click", () => { botoesTipoBalanco.forEach((b) => b.classList.remove("ativo")); btn.classList.add("ativo"); tipoBalancoAtual = btn.getAttribute("data-tipo-balanco"); filtrarTabelaBalanco(); }));
-    if (inputBuscaBalanco) inputBuscaBalanco.addEventListener("input", filtrarTabelaBalanco);
+    if (inputDataInicio) inputDataInicio.addEventListener("change", () => { if (inputDataFim && inputDataFim.value && inputDataInicio.value > inputDataFim.value) inputDataFim.value = inputDataInicio.value; filtrarTabelaBalanco(true); });
+    if (inputDataFim) inputDataFim.addEventListener("change", () => { if (inputDataInicio && inputDataInicio.value && inputDataFim.value < inputDataInicio.value) inputDataInicio.value = inputDataFim.value; filtrarTabelaBalanco(true); });
+    botoesCatBalanco.forEach((btn) => btn.addEventListener("click", () => { botoesCatBalanco.forEach((b) => b.classList.remove("ativo")); btn.classList.add("ativo"); catBalancoAtual = btn.getAttribute("data-cat-balanco"); filtrarTabelaBalanco(true); }));
+    botoesTipoBalanco.forEach((btn) => btn.addEventListener("click", () => { botoesTipoBalanco.forEach((b) => b.classList.remove("ativo")); btn.classList.add("ativo"); tipoBalancoAtual = btn.getAttribute("data-tipo-balanco"); filtrarTabelaBalanco(true); }));
+    if (inputBuscaBalanco) inputBuscaBalanco.addEventListener("input", () => filtrarTabelaBalanco(true));
 }
+
 
 // ==========================================
 // 8. PÁGINA VENDAS / PDV + HISTÓRICO (vendas.html)
@@ -1482,11 +1535,13 @@ function verificarTamanhoPaginacao() {
     ultimoLimiteBotoes = limiteAtual;
     if (tbodyHome) atualizarTabelaHome(false);
     if (tabelaGestao) document.querySelector("#tabela-gestao ~ .paginacao-container .btn-pagina.ativo")?.click();
+    if (tabelaBalanco) document.querySelector("#tabela-balanco ~ .paginacao-container .btn-pagina.ativo")?.click();
     document.querySelector("#grid-acervo ~ .paginacao-container .btn-pagina.ativo")?.click();
     document.querySelector("#tabela-movimentacoes ~ .paginacao-container .btn-pagina.ativo")?.click();
 }
 window.addEventListener("resize", verificarTamanhoPaginacao);
 verificarTamanhoPaginacao();
+
 
 
 // ==========================================
@@ -1509,40 +1564,60 @@ if (tabelaMov) {
     let linhaMovSelecionada = null;
 
     const svgNsMov = ["http://", "www.w3.org", "/2000/svg"].join("");
-    const svgMovUri = (c) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="${svgNsMov}" viewBox="0 0 120 120" width="120" height="120">${c}</svg>`);
+    const svgMovUri = (c) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="${svgNsMov}" viewBox="0 0 400 260" width="400" height="260">${c}</svg>`);
     const imgsPadraoMov = {
         "Livro": svgMovUri(`
-            <rect width="120" height="120" fill="#eef2f0"/>
-            <rect x="34" y="22" width="52" height="76" rx="5" fill="#163C2B"/>
-            <rect x="44" y="34" width="32" height="20" rx="2" fill="none" stroke="#d4af37" stroke-width="2"/>
+            <rect width="400" height="260" fill="#eef2f0"/>
+            <circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/>
+            <rect x="135" y="55" width="130" height="150" rx="8" fill="#163C2B"/>
+            <rect x="135" y="55" width="18" height="150" rx="4" fill="#0f291d"/>
+            <rect x="155" y="62" width="103" height="136" rx="4" fill="#fdfdfb"/>
+            <rect x="150" y="58" width="106" height="144" rx="5" fill="#1e4d38"/>
+            <rect x="165" y="76" width="76" height="48" rx="3" fill="none" stroke="#d4af37" stroke-width="2"/>
+            <line x1="178" y1="94" x2="228" y2="94" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="186" y1="106" x2="220" y2="106" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="225,202 225,222 233,215 241,222 241,202" fill="#d4af37"/>
         `),
         "Artigo Religioso": svgMovUri(`
-            <rect width="120" height="120" fill="#eef2f0"/>
-            <rect x="55" y="22" width="10" height="76" rx="3" fill="#163C2B"/>
-            <rect x="35" y="42" width="50" height="10" rx="3" fill="#163C2B"/>
-            <circle cx="60" cy="47" r="4" fill="#d4af37"/>
+            <rect width="400" height="260" fill="#eef2f0"/>
+            <circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/>
+            <path d="M200 84 C182 64 156 76 174 92 L200 92 Z" fill="none" stroke="#d4af37" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M200 84 C218 64 244 76 226 92 L200 92 Z" fill="none" stroke="#d4af37" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="136" y="92" width="128" height="24" rx="5" fill="#163C2B"/>
+            <rect x="144" y="116" width="112" height="86" rx="6" fill="#ffffff" stroke="#163C2B" stroke-width="3"/>
+            <rect x="192" y="92" width="16" height="110" fill="#d4af37"/>
+            <circle cx="200" cy="158" r="14" fill="#163C2B" stroke="#d4af37" stroke-width="2.5"/>
+            <path d="M200 150 L202 156 L208 158 L202 160 L200 166 L198 160 L192 158 L198 156 Z" fill="#d4af37"/>
         `),
         "Afins": svgMovUri(`
-            <rect width="120" height="120" fill="#eef2f0"/>
-            <g transform="rotate(-25 60 36)">
-                <circle cx="60" cy="52" r="9" fill="#ffffff" stroke="#163C2B" stroke-width="2"/>
-                <rect x="57.5" y="61" width="5" height="30" rx="1.5" fill="#163C2B"/>
-                <rect x="62.5" y="78" width="7" height="4" rx="1" fill="#163C2B"/>
+            <rect width="400" height="260" fill="#eef2f0"/>
+            <circle cx="200" cy="130" r="85" fill="#163C2B" opacity="0.08"/>
+            <g transform="rotate(-26 200 84)">
+                <circle cx="200" cy="116" r="19" fill="#ffffff" stroke="#163C2B" stroke-width="3.5"/>
+                <circle cx="200" cy="116" r="6" fill="#eef2f0" stroke="#163C2B" stroke-width="2.5"/>
+                <rect x="195" y="135" width="10" height="62" rx="3" fill="#163C2B"/>
+                <rect x="205" y="166" width="14" height="8" rx="2" fill="#163C2B"/>
+                <rect x="205" y="182" width="10" height="8" rx="2" fill="#163C2B"/>
             </g>
-            <g transform="rotate(25 60 36)">
-                <rect x="51" y="43" width="18" height="16" rx="4" fill="#d4af37" stroke="#163C2B" stroke-width="2"/>
-                <rect x="57.5" y="59" width="5" height="29" rx="1.5" fill="#d4af37" stroke="#163C2B" stroke-width="1.5"/>
-                <rect x="50.5" y="76" width="7" height="4" rx="1" fill="#d4af37" stroke="#163C2B" stroke-width="1.5"/>
+            <g transform="rotate(26 200 84)">
+                <rect x="182" y="98" width="36" height="34" rx="8" fill="#d4af37" stroke="#163C2B" stroke-width="3"/>
+                <circle cx="200" cy="112" r="5" fill="#163C2B"/>
+                <rect x="195" y="132" width="10" height="60" rx="3" fill="#d4af37" stroke="#163C2B" stroke-width="2.5"/>
+                <rect x="181" y="164" width="14" height="8" rx="2" fill="#d4af37" stroke="#163C2B" stroke-width="2"/>
+                <rect x="184" y="178" width="11" height="8" rx="2" fill="#d4af37" stroke="#163C2B" stroke-width="2"/>
             </g>
             <g>
-                <path d="M60 42 L70 53 L60 64 L50 53 Z" fill="#163C2B" stroke="#d4af37" stroke-width="2"/>
-                <rect x="57.5" y="64" width="5" height="34" rx="1.5" fill="#163C2B"/>
-                <rect x="62.5" y="82" width="8" height="4.5" rx="1" fill="#d4af37"/>
-                <rect x="62.5" y="90" width="6" height="4.5" rx="1" fill="#d4af37"/>
+                <path d="M200 94 L219 116 L200 138 L181 116 Z" fill="#163C2B" stroke="#d4af37" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="200" cy="116" r="6" fill="#d4af37"/>
+                <rect x="195" y="138" width="10" height="72" rx="3" fill="#163C2B"/>
+                <rect x="205" y="174" width="16" height="9" rx="2" fill="#d4af37"/>
+                <rect x="205" y="191" width="12" height="9" rx="2" fill="#d4af37"/>
             </g>
-            <circle cx="60" cy="34" r="11" fill="none" stroke="#d4af37" stroke-width="3"/>
+            <circle cx="200" cy="78" r="22" fill="none" stroke="#d4af37" stroke-width="5"/>
+            <circle cx="200" cy="78" r="22" fill="none" stroke="#163C2B" stroke-width="2" stroke-dasharray="10 6"/>
         `)
     };
+
 
     tbodyMov.querySelectorAll("img[data-img-cat]").forEach((img) => {
         if (!img.getAttribute("src")) {
@@ -2222,12 +2297,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const subtotalFormatado = subtotalNum.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const htmlDinheiroDet = (pagamento === "Dinheiro" && recebido)
-            ? `<div><strong>Valor Recebido:</strong> R$ ${recebido}</div><div><strong>Troco:</strong> R$ ${troco || "0,00"}</div>`
-            : "";
-
-        const resumoEl = document.getElementById("det-venda-resumo");
-        if (resumoEl) {
         const htmlRecebidoDet = (pagamento === "Dinheiro" && recebido)
             ? `<div><strong>Valor Recebido:</strong> R$ ${recebido}</div>`
             : "";
@@ -2236,21 +2305,21 @@ document.addEventListener("DOMContentLoaded", () => {
             : "";
 
         const resumoEl = document.getElementById("det-venda-resumo");
-            if (resumoEl) {
-                resumoEl.innerHTML = `
-                    <div><strong>Cliente:</strong> ${cliente}</div>
-                    <div><strong>Vendedor:</strong> ${vendedor}</div>
-                    <div><strong>Forma de Pagamento:</strong> ${pagamento}</div>
-                    <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
-                    <div><strong>Valor Total:</strong> R$ ${subtotalFormatado}</div>
-                    ${htmlRecebidoDet}
-                    <div><strong>Desconto:</strong> R$ ${desconto}</div>
-                    ${htmlTrocoDet}
-                    <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
-                    <div><strong>Valor Pago:</strong> R$ ${total}</div>
-                `;
-            }
+        if (resumoEl) {
+            resumoEl.innerHTML = `
+                <div><strong>Cliente:</strong> ${cliente}</div>
+                <div><strong>Vendedor:</strong> ${vendedor}</div>
+                <div><strong>Forma de Pagamento:</strong> ${pagamento}</div>
+                <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
+                <div><strong>Valor Total:</strong> R$ ${subtotalFormatado}</div>
+                ${htmlRecebidoDet}
+                <div><strong>Desconto:</strong> R$ ${desconto}</div>
+                ${htmlTrocoDet}
+                <hr style="border: 0; border-top: 1px dashed #cfd8d3; margin: 6px 0;">
+                <div><strong>Valor Pago:</strong> R$ ${total}</div>
+            `;
         }
+
 
         modalDetVenda.classList.add("ativo");
     }
